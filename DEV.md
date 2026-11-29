@@ -1258,6 +1258,27 @@ protected function beforeExecute(): void
 
 ---
 
+### Session security
+
+Session cookie flags and rotation are set in `settings.yml`. Each flag is applied only when set, so
+php.ini applies otherwise:
+
+```yaml
+storage:
+  cookie_secure: true        # session cookie only over HTTPS
+  cookie_httponly: true      # not readable from JavaScript
+  cookie_samesite: Lax       # Lax, Strict or None
+  use_strict_mode: true      # refuse session ids the server did not issue
+
+user:
+  regenerate_session_id: true  # new session id on login and logout (session fixation defence)
+```
+
+`$storage->regenerateId()` rotates the id and keeps the data, then sends `storage.session_id_changed`
+with `old_session_id` and `session_id`. Only turn `user.regenerate_session_id` on with a storage whose
+`regenerateId()` keeps the data. The built-in `lcSessionStorage` does. A storage that destroys the session
+there would log the user out at login.
+
 ## 18. Console Tasks
 
 ### Naming conventions

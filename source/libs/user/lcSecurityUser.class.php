@@ -175,6 +175,8 @@ abstract class lcSecurityUser extends lcUser
         $this->storage->set('last_request', $this->last_request, self::NS_KEY);
         $this->storage->set('is_authenticated', $this->is_authenticated, self::NS_KEY);
 
+        $this->rotateSessionId();
+
         $this->info('User ' . $this->user_id . ' authenticated');
 
         // event telling everyone user is now authenticated
@@ -189,6 +191,21 @@ abstract class lcSecurityUser extends lcUser
         }
 
         return true;
+    }
+
+    /**
+     * Rotates the session id when user.regenerate_session_id is on (on login and logout).
+     *
+     * Off by default for now: storages that implement regenerateId() by destroying the session would log
+     * the user out at login. Turn it on once the storage in use keeps its data across the rotation (the
+     * built-in lcSessionStorage does).
+     */
+    protected function rotateSessionId()
+    {
+        if ($this->configuration['user.regenerate_session_id'] && $this->storage &&
+            !$this->storage->regenerateId()) {
+            $this->warning('Could not rotate the session id');
+        }
     }
 
     protected function refreshUserSession($forced_by_user = false, $no_events = false)
@@ -244,6 +261,8 @@ abstract class lcSecurityUser extends lcUser
         $this->storage->set('timeout', $this->timeout, self::NS_KEY);
 
         $this->unsetAttributes();
+
+        $this->rotateSessionId();
 
         $this->info('User ' . $tmp_user_id . ' de-authentication');
 
