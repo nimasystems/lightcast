@@ -52,6 +52,11 @@ class lcHTMLTemplateViewFilter extends lcViewFilter
         $content = $this->parseNodeTemplate($params, $content);
         $content = $this->postCompile($content);
 
+        // braces are restored now (this filter's own passes are done; later filters such as i18n see the
+        // values as before). `<!--` is restored by lcHTMLTemplateView after it has looked for partials and
+        // fragments; other views get it back here.
+        $content = self::restoreValues($content, !($this->view instanceof lcHTMLTemplateView));
+
         return $content;
     }
 
@@ -176,7 +181,8 @@ class lcHTMLTemplateViewFilter extends lcViewFilter
 
         $ret = str_replace("\n", '[---n---]', $ret);
         $condition = "/<!--\s*BEGIN\s*" . preg_quote($insertwhere) . "\s*-->.*<!--\s*END\s*" . preg_quote($insertwhere) . "\s*-->/";
-        $ret = preg_replace($condition, $content, $ret);
+        // the content is literal text, not a replacement pattern (`$0`, `\\1` in values were interpreted)
+        $ret = preg_replace($condition, addcslashes((string)$content, '\\$'), $ret);
         $ret = str_replace('[---n---]', "\n", $ret);
 
         return $ret;
@@ -213,6 +219,62 @@ class lcHTMLTemplateViewFilter extends lcViewFilter
         return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
+    /** Marks a protected character in a substituted value (removed from values first, so it cannot be forged). */
+    const VALUE_MARK = "\x02";
+
+    /**
+     * Protects a substituted value from being read as template code later.
+     *
+     * Repeat blocks and subnodes are filled in and then the enclosing template is parsed again, and the view
+     * looks for PARTIAL/FRAGMENT directives in the filtered output. A value (escaped or not) containing
+     * `{{...}}`, `{$...}` or `<!-- PARTIAL/FRAGMENT -->` was therefore executed: a stored comment could read
+     * config and env secrets, reach the eval() behind `:config`, or include files. `{`, `}` and `<!--` in values
+     * become markers here; applyFilter() restores the braces when its own passes are done, and
+     * lcHTMLTemplateView::didApplyFilters() restores `<!--` after it has looked for partials and fragments.
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    public static function protectValue($value)
+    {
+        if ($value === null || is_array($value) || is_object($value)) {
+            return $value;
+        }
+
+        $value = str_replace(self::VALUE_MARK, '', (string)$value);
+
+        return strtr($value, [
+            '<!--' => self::VALUE_MARK . 'C',
+            '{' => self::VALUE_MARK . 'L',
+            '}' => self::VALUE_MARK . 'R',
+        ]);
+    }
+
+    /**
+     * Restores the characters protectValue() marked.
+     *
+     * @param string|null $content
+     * @param bool $comments Also restore `<!--` (only once PARTIAL/FRAGMENT directives have been looked for).
+     * @return string|null
+     */
+    public static function restoreValues($content, $comments = true)
+    {
+        if ($content === null || strpos((string)$content, self::VALUE_MARK) === false) {
+            return $content;
+        }
+
+        $map = [
+            self::VALUE_MARK . 'L' => '{',
+            self::VALUE_MARK . 'R' => '}',
+        ];
+
+        if ($comments) {
+            $map[self::VALUE_MARK . 'C'] = '<!--';
+        }
+
+        return strtr((string)$content, $map);
+    }
+
     /**
      * @param $query
      * @param $param
@@ -236,7 +298,7 @@ class lcHTMLTemplateViewFilter extends lcViewFilter
         // normal / asis
         if (!$param_two || $param_two == 'asis') {
             if (!$is_var) {
-                return $param_one;
+                return self::protectValue($param_one);
             } else if (isset($all_params[$param_one])) {
                 $param_one_set = isset($all_params[$param_one]) ? $all_params[$param_one] : null;
                 $val = null;
@@ -249,7 +311,7 @@ class lcHTMLTemplateViewFilter extends lcViewFilter
                     $val = $this->debug ? '{' . $val . '}' : $val;
                 }
 
-                return $val;
+                return self::protectValue($val);
             } else {
                 return $param_default;
             }
@@ -264,7 +326,7 @@ class lcHTMLTemplateViewFilter extends lcViewFilter
             $value = $this->parsedParamValue($param_one, $param_two, $internal_value);
             $value = $this->debug ? '{' . $value . '}' : $value;
 
-            return $value;
+            return self::protectValue($value);
         }
 
         $param_default = $this->debug ? '{' . $param_default . '}' : $param_default;
@@ -322,7 +384,8 @@ class lcHTMLTemplateViewFilter extends lcViewFilter
             $request = $this->view->getController()->getRequest();
             $env = $request->getEnv();
             $value = strtoupper($name);
-            $ret = isset($env[$value]) ? (string)$env[$value] : null;
+            // escaped: environment values (and HTTP_* request headers among them) are never markup
+            $ret = isset($env[$value]) ? self::escapeHtml((string)$env[$value]) : null;
             return $ret;
         } else if ($category == 'config') {
             $config = $this->configuration;
