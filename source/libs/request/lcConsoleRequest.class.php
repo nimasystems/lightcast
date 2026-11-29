@@ -97,6 +97,17 @@ class lcConsoleRequest extends lcRequest implements iDebuggable
         ];
     }
 
+    /**
+     * A console request has no transport. Code shared with web requests (e.g. building absolute URLs in
+     * a task) can still ask; request.console_secure: true makes it answer HTTPS.
+     *
+     * @return bool
+     */
+    public function isSecure()
+    {
+        return $this->configuration ? (bool)$this->configuration['request.console_secure'] : false;
+    }
+
     public function getArgv()
     {
         return $this->argv;

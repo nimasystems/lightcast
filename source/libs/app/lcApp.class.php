@@ -1127,6 +1127,8 @@ class lcApp extends lcObj
 
         $already_called = true;
 
+        $this->logFatalError(error_get_last());
+
         try {
             // inform the delegate
             if ($this->delegate) {
@@ -1273,6 +1275,41 @@ class lcApp extends lcObj
         $ctrl->setPluginManager($this->configuration->getPluginManager());
         $ctrl->setTranslationContext(lcSysObj::CONTEXT_APP, $this->configuration->getApplicationName());
         $ctrl->dispatch();
+    }
+
+    /**
+     * Writes a fatal PHP error (which never reaches the error handler) to the application log.
+     *
+     * Fatal errors such as a class declaration conflict or a parse error in an included file otherwise
+     * leave only a blank 500 and nothing in the application log.
+     *
+     * @param array|null $error error_get_last()
+     * @return bool whether a fatal error was logged
+     */
+    public function logFatalError($error)
+    {
+        $fatal_types = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
+
+        if (!is_array($error) || !isset($error['type']) || !in_array($error['type'], $fatal_types, true)) {
+            return false;
+        }
+
+        $message = sprintf('PHP fatal error (%d): %s in %s:%d', $error['type'],
+            isset($error['message']) ? $error['message'] : '', isset($error['file']) ? $error['file'] : '?',
+            isset($error['line']) ? $error['line'] : 0);
+
+        try {
+            if (isset($this->logger) && $this->logger) {
+                $this->logger->emerg($message);
+                return true;
+            }
+        } catch (Exception $e) {
+            // fall through to error_log()
+        }
+
+        error_log($message);
+
+        return true;
     }
 
     public function handlePHPError($errno, $errmsg, $filename, $linenum, $vars = null)
