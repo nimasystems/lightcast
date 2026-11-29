@@ -577,7 +577,8 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
 
         $call_params = $action_params;
 
-        if ($should_use_reqresp) {
+        // only plain actions take the request object; partials and components keep their params
+        if ($should_use_reqresp && $action_type == lcController::TYPE_ACTION) {
             $reqr = clone $req;
             $reqr->setCallStyle(lcController::CALL_STYLE_REQRESP);
             $call_params = [$reqr];

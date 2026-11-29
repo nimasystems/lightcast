@@ -828,19 +828,25 @@ abstract class lcController extends lcBaseController
 
     private static $req_arguments_chk = [];
 
+    /**
+     * Whether an action takes the request object as its first argument (request/response call style).
+     *
+     * True when the first parameter is type-hinted with $request_cls_name or a subclass of it. The result
+     * is cached per controller class and action: one controller may mix both call styles.
+     */
     protected static function checkShouldUseRequestArgument(lcWebController $controller, $action, $request_cls_name)
     {
-        $controller_name = get_class($controller);
+        $key = get_class($controller) . '::' . $action;
 
-        if (!isset(self::$req_arguments_chk[$controller_name])) {
-            $r = new ReflectionMethod($controller_name, $action);
+        if (!isset(self::$req_arguments_chk[$key])) {
+            $r = new ReflectionMethod($controller, $action);
             $params = $r->getParameters();
             $ptype = $params ? $params[0]->getType() : null;
-            self::$req_arguments_chk[$controller_name] =
-                $params && $ptype && $ptype->getName() == $request_cls_name;
+            self::$req_arguments_chk[$key] = $ptype instanceof ReflectionNamedType && !$ptype->isBuiltin() &&
+                is_a($ptype->getName(), $request_cls_name, true);
         }
 
-        return self::$req_arguments_chk[$controller_name];
+        return self::$req_arguments_chk[$key];
     }
 
     public function shouldApplyActionFilters($action_name, $action_type)
