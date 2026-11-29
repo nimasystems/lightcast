@@ -10,7 +10,7 @@ security fixes. No new features unless asked.
 
 | Line | Branch | Latest tag | Host project layout |
 |------|--------|------------|---------------------|
-| 1.5.x | `master` (this checkout) | `1.5.32` = master HEAD | `addons/plugins/snake_name/plugin.php`, `applications/` |
+| 1.5.x | `master` (this checkout) | `1.5.32` (40efa92) | `addons/plugins/snake_name/plugin.php`, `applications/` |
 | 2.x | `origin/2.0` | `2.0.0` (on `security/audit-2026-11`, not on `2.0`) | PSR-4 `src/Plugins/PascalName`, `src/Applications/` |
 
 Both lines are maintained. A host project's layout decides its line; projects don't move between them.
@@ -21,7 +21,10 @@ Both lines are maintained. A host project's layout decides its line; projects do
 - `origin/2.0` lags the `2.0.0` tag by the five security commits; it has not been fast-forwarded.
 - The 2.0 branch has its own, more detailed CLAUDE.md. It describes 2.x (PSR-4 host code,
   `app/local/lightcast` override, `strict_types`), and most of it does not apply here.
-- Releases are git tags; consumers pin them in `composer.lock`. `CHANGELOG` has not been kept up on
+- Tag `1.5.31` (deb1339) is **not** on master: it points into the 2.0 line. Leave it, skip it, and pin
+  exact versions. The next 1.5 release is `1.5.33`.
+- Releases are git tags, served to Composer by our Packistry registry (https://packagist.nimahosts.com/),
+  not packagist.org. Consumers pin them in `composer.lock`. `CHANGELOG` has not been kept up on
   this line (last entry 1.5.1, 2013), and `LIGHTCAST_VER` in `source/libs/boot/bootstrap.php`
   still says `1.5.3`. Don't rely on either for the version.
 
