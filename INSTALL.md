@@ -373,7 +373,7 @@ plugins:
   enabled:
     - Config
     - Cache
-    - Dc
+    - Shop
     - AppSecurity
     - Languages
     - AjaxRpc

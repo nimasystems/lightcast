@@ -45,7 +45,7 @@ use lcPlugin;
 use lcEventDispatcher;
 ```
 
-Application and plugin code written against the framework uses **PSR-4 namespaces** rooted at a project namespace (e.g. `Designconnected\`).
+Application and plugin code written against the framework uses **PSR-4 namespaces** rooted at a project namespace (e.g. `Acme\`).
 
 All framework files use `declare(strict_types=1)`.
 
@@ -70,7 +70,7 @@ YAML config files live at `config/default/applications/{App}/*.yml`. Keys: `load
 - Extend `lcWebController` (or a project-level `CommonWebController`)
 - One controller class per module, file named `{Module}.php`
 - Actions: `actionIndex(): array` — camelCase suffix becomes snake_case template name
-- Plugin dependencies declared in `protected $use_plugins = ['Dc', 'Languages']`
+- Plugin dependencies declared in `protected $use_plugins = ['Shop', 'Languages']`
 - Lifecycle hooks: `beforeExecute()`, `afterExecute()`
 - `RENDER_NONE` constant for actions with no output (redirects, APIs)
 
@@ -132,7 +132,19 @@ Located in `source/packages/`:
 
 ## Development Notes
 
-- No automated test suite exists in this repo — testing is done via integration with a host project
+- `php tests/run.php` runs the plain-PHP regression checks under `tests/` (`security/`, `regression/`); run
+  them on PHP 7.4, e.g. `docker run --rm -v "$PWD":/app -w /app devilbox/php-fpm:7.4-prod php tests/run.php`.
+  Add a `*Test.php` for every fix. The real check is still a host project on this line.
+- A new class in `source/libs/` must be added to `source/assets/misc/autoload/autoload.php` (the committed
+  class map); `tests/regression/FrameworkClassMapTest.php` fails when one is missing.
+- `env(NAME)` in YAML is resolved after parsing; an unset variable is null, not the literal text.
+- Client IP: `getRemoteAddr()` honours `X-Forwarded-For` only through `request.trusted_proxies` (default
+  loopback and private networks). The per-request log dump is redacted (`lcLogRedactor`).
+- Session rotation: `lcStorage::regenerateId()`; `user.regenerate_session_id` rotates on login and logout
+  (off by default; the storage in use must keep its data across `regenerateId()`).
+- Custom head/body code is inserted literally: don't pre-escape `\` or `$` in it.
+- `renderRaw()` defaults to `text/html`: pass the content type. Don't use `lcSys::correctShellParam()` in
+  new code (it escapes twice; existing callers depend on its output), use `escapeshellarg()`.
 - The `source/packages/propel/` Propel version is patched (custom builders for `Gen/` output directory)
 - The framework version constant is defined in `source/libs/boot/bootstrap.php` as `LIGHTCAST_VER`
 - Healthcheck: `boot.php` responds `OK` to `?healthcheck=1` before any framework code runs

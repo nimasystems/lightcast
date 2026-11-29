@@ -60,7 +60,7 @@ class lcHttpFilesCollection extends lcBaseCollection implements ArrayAccess
         parent::clear();
     }
 
-    // TODO - copied from DC
+    // TODO - originally copied from a host project
     public function getByFieldName($name)
     {
         $this->first();

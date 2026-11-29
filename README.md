@@ -27,7 +27,7 @@ The framework kernel classes still use the legacy `lc` prefix without namespaces
 One project, many applications. Each application has its own configuration class, modules, layouts, routing, and entry point — while sharing plugins, models, and extensions.
 
 ### PSR-4 Namespaces
-All your code lives under a project namespace (e.g. `Designconnected\`). Controllers, plugins, tasks, extensions — everything is auto-loaded via Composer.
+All your code lives under a project namespace (e.g. `Acme\`). Controllers, plugins, tasks, extensions — everything is auto-loaded via Composer.
 
 ### Plugin System
 Plugins declare their capabilities through PHP interfaces on their `Configuration` class: DB models, console tasks, web service endpoints, locales, and plugin requirements. No magic, no convention scanning.
@@ -106,7 +106,7 @@ use Acme\Extensions\Controllers\CommonWebController;
 
 class Home extends CommonWebController
 {
-    protected $use_plugins = ['Dc'];
+    protected $use_plugins = ['Shop'];
 
     public function actionIndex(): array
     {

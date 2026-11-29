@@ -277,7 +277,7 @@ use Acme\Extensions\Controllers\CommonWebController;
 
 class Home extends CommonWebController
 {
-    protected $use_plugins = ['Dc', 'Vfs'];
+    protected $use_plugins = ['Shop', 'Vfs'];
 
     public function actionIndex(): array
     {
@@ -309,7 +309,7 @@ The template is resolved from the action name automatically:
 
 ```php
 protected $use_plugins = [
-    'Dc',
+    'Shop',
     'Languages',
     'AjaxRpc',
     'Bootstrap',
@@ -324,9 +324,9 @@ protected function beforeExecute(): void
     parent::beforeExecute();
 
     // Runs before any action — ideal for auth checks, plugin setup
-    /** @var Dc $dc */
-    $dc = $this->getPlugin('Dc');
-    $this->dc = $dc;
+    /** @var Shop $shop */
+    $shop = $this->getPlugin('Shop');
+    $this->shop = $shop;
 }
 
 protected function afterExecute(): void
@@ -778,8 +778,8 @@ Plugin-owned models are declared in the plugin's `Configuration` class (see [Plu
 ### Querying with Propel
 
 ```php
-use Acme\Plugins\Dc\Models\ProductPeer;
-use Acme\Plugins\Dc\Models\ProductQuery;
+use Acme\Plugins\Shop\Models\ProductPeer;
+use Acme\Plugins\Shop\Models\ProductQuery;
 use Criteria;
 
 // Single record by PK
@@ -799,7 +799,7 @@ $count = ProductQuery::create()->filterByIsEnabled(true)->count();
 ### Creating and updating
 
 ```php
-use Acme\Plugins\Dc\Models\Product;
+use Acme\Plugins\Shop\Models\Product;
 
 $p = new Product();
 $p->setTitle('New Product');

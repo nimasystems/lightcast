@@ -1,6 +1,27 @@
 LIGHTCAST CHANGELOG:
 
-2.0.0 /2026-11-19 - security hardening (DesignConnected audit 2026-08-14)/
+2.0.1 /unreleased/
+
+Security:
+- CONFIG: env(NAME) placeholders are resolved after parsing the YAML. Values with YAML syntax no longer corrupt the file; an unset variable is null instead of the truthy literal "env(NAME)".
+- REQUEST: the client IP comes from X-Forwarded-For only through trusted proxies (request.trusted_proxies; default loopback and private networks), walked from the right, always one address. Client-IP and PC-Remote-Addr are no longer read. REMOTE_ADDR_REAL is the connecting peer.
+- LOGGER: the per-request dump is redacted (new lcLogRedactor): passwords and other sensitive keys, cookie values, Authorization and other sensitive headers, link tokens and JWTs are masked; CR/LF escaped. logger.redact_request_header: false restores the raw dump.
+- STORAGE: lcStorage::regenerateId() and lcSessionStorage implementation (keeps the data, sends storage.session_id_changed); user.regenerate_session_id rotates on login and logout (off by default). storage.cookie_secure, cookie_httponly, cookie_samesite and use_strict_mode.
+
+Fixes:
+- RESPONSE: downloads no longer call ob_flush() without an output buffer (from 1.5.30).
+- RESPONSE: custom head/body code, end-of-body scripts, meta tags and body attributes are inserted literally ($1, \1 and \\ were read as back-references). Code that pre-escaped them must stop.
+- CONTROLLER: request-argument detection no longer crashes on a built-in first parameter (int $id) and accepts any subclass of lcWebRequest.
+- UTILS: lcStrings::unhtmlentities() no longer throws a TypeError on PHP 8; lcSys::getTmpDir() falls back to /tmp, not /var.
+- APP: fatal PHP errors are written to the application log at shutdown.
+- REQUEST: lcConsoleRequest::isSecure() (request.console_secure).
+- PROPEL: the propel task warns when it drops a schema.xml table that getDbModels() does not list.
+
+Other:
+- tests/run.php runs the plain-PHP regression checks under tests/ (run on PHP 7.4).
+- Docs and examples use generic project names.
+
+2.0.0 /2026-11-19 - security hardening (security audit 2026-08-14)/
 
 - RESPONSE (F002, ASVS V4.1.1): lcWebResponse appends `; charset=<view.charset>` to the Content-Type of every text-based media type: text/*, application/xml, application/javascript (and ecmascript / x-javascript) and any `+xml` type. application/json gets one too: RFC 8259 defines no charset parameter and compliant recipients ignore it, but the audit's V4.1.1 verification expects `application/json; charset=utf-8`. A content type that already names a charset is no longer given a second one. New static helper: lcWebResponse::buildContentTypeHeaderValue().
 - VIEW (F057/F067, ASVS V1.2.1/V1.2.3): `{$var}` and `{$var:sp}` escape with htmlspecialchars(ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'). Single quotes are now encoded (&#039;), and a value with invalid UTF-8 renders with U+FFFD instead of disappearing. Visible change: a `{$var}` inside a JS string now shows &#039; for an apostrophe instead of breaking the script; switch such sites to `:js`.
