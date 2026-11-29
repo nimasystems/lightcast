@@ -27,6 +27,9 @@ class lcYamlFileParser extends lcFileParser
     const WORD_WRAP_VALUE = 0;
 
     /**
+     * Replaces the text placeholders (e.g. `{{app_dir}}`) in the raw YAML. `env(NAME)` placeholders are
+     * not touched here: they are resolved after parsing, by resolveEnvVars().
+     *
      * @param string $content
      * @param array $vars
      * @return string
@@ -35,11 +38,88 @@ class lcYamlFileParser extends lcFileParser
     {
         if ($vars) {
             foreach ($vars as $key => $value) {
+                if (self::isEnvPlaceholder($key)) {
+                    continue;
+                }
+
                 $content = str_replace($key, $value, $content);
             }
         }
 
         return $content;
+    }
+
+    private static function isEnvPlaceholder($key): bool
+    {
+        return strncmp((string)$key, 'env(', 4) === 0;
+    }
+
+    /**
+     * Resolves `env(NAME)` placeholders in parsed YAML data.
+     *
+     * Substituting the raw text before parsing (the old way) let a value with YAML syntax in it (`: `,
+     * ` #`, quotes, newlines) corrupt the file, and left an unset variable as the literal string
+     * `env(NAME)`, which is truthy.
+     *
+     * - A value that is only `env(NAME)` gets the variable typed like a YAML scalar: true/false/yes/no/
+     *   on/off, null/~, numbers, and `[...]` / `{...}` flow collections. Any other text stays a string,
+     *   exactly as set. An unset variable gives null.
+     * - `env(NAME)` inside a longer string is replaced with the raw text; an unset variable gives ''.
+     *
+     * @param mixed $data Parsed data.
+     * @param array $vars Config vars; the `env(NAME)` keys are used.
+     * @return mixed
+     */
+    public static function resolveEnvVars($data, array $vars)
+    {
+        if (is_array($data)) {
+            foreach ($data as $key => $value) {
+                $data[$key] = self::resolveEnvVars($value, $vars);
+                unset($key, $value);
+            }
+
+            return $data;
+        }
+
+        if (!is_string($data) || strpos($data, 'env(') === false) {
+            return $data;
+        }
+
+        if (preg_match('/^\s*(env\([^()\s]+\))\s*$/', $data, $m)) {
+            return array_key_exists($m[1], $vars) ? self::typedEnvValue($vars[$m[1]]) : null;
+        }
+
+        return preg_replace_callback('/env\([^()\s]+\)/', function ($m) use ($vars) {
+            return array_key_exists($m[0], $vars) ? (string)$vars[$m[0]] : '';
+        }, $data);
+    }
+
+    private static function typedEnvValue($value)
+    {
+        if (!is_string($value)) {
+            return $value;
+        }
+
+        $trimmed = trim($value);
+
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $is_scalar_word = (bool)preg_match('/^(true|false|yes|no|on|off|null|~)$/i', $trimmed);
+        $is_flow_collection = ($trimmed[0] === '[' && substr($trimmed, -1) === ']') ||
+            ($trimmed[0] === '{' && substr($trimmed, -1) === '}');
+
+        if (($is_scalar_word || is_numeric($trimmed) || $is_flow_collection) && function_exists('yaml_parse')) {
+            $parsed = @yaml_parse($trimmed);
+
+            if ($parsed !== false || strtolower($trimmed) === 'false' || strtolower($trimmed) === 'no' ||
+                strtolower($trimmed) === 'off') {
+                return $parsed;
+            }
+        }
+
+        return $value;
     }
 
     public function parse(array $options = null)
@@ -86,7 +166,7 @@ class lcYamlFileParser extends lcFileParser
                 throw new lcSystemException('No YAML parser available');
             }
 
-            return $data;
+            return self::resolveEnvVars($data, $config_vars);
         } catch (Exception $e) {
             throw new lcSystemException('Could not parse config file (' . $filename . '): ' . $e->getMessage());
         }
