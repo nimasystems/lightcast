@@ -627,6 +627,14 @@ class Propel extends lcTaskController
                 // remove if not in supported models
                 if (!in_array(lcInflector::camelize($table_name), $supported_models)) {
                     $table->parentNode->removeChild($table);
+
+                    // a table in schema.xml that getDbModels() does not list is silently left out of the
+                    // generated models; say so (an easy mistake when adding a table)
+                    $warning = 'Table \'' . $table_name . '\' in ' . basename($filename) .
+                        ' is not listed in getDbModels(): no model is generated for it';
+                    $this->warning($warning);
+                    $this->consoleDisplay(\lcConsolePainter::formatColoredConsoleText('Warning: ' . $warning, 'yellow'));
+                    unset($warning);
                 }
 
                 if (isset($options['context_type']) && $options['context_type']) {
