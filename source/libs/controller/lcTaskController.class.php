@@ -155,6 +155,11 @@ abstract class lcTaskController extends lcController implements iDebuggable
 
     protected function execute($action_name, array $action_params)
     {
+        // tasks.execution.forbidden: true stops every console task (e.g. on a read-only web node)
+        if ($this->configuration['tasks.execution.forbidden']) {
+            throw new lcTaskException('Task execution is forbidden');
+        }
+
         $this->action_name = $action_name;
         $this->action_params = $action_params;
 
