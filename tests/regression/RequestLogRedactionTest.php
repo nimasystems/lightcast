@@ -34,3 +34,14 @@ lc_assert_same('OAuth header that does not parse: masked whole', "OAuth $M",
 lc_assert_same('URL: sensitive query value masked', "GET /reset?token=$M&page=2",
     lcLogRedactor::redactUrlish('GET /reset?token=abc&page=2'));
 lc_assert_same('URL: path token masked', "/activate/$M", lcLogRedactor::redactUrlish('/activate/' . str_repeat('f', 40)));
+
+// added after review: more key words, every header scrubbed for URL tokens, JWTs
+lc_assert_same('session-like keys masked', "sid=$M, remember_me=$M, credentials=$M, reset_code=$M",
+    lcLogRedactor::formatCollection(['sid' => 'a', 'remember_me' => 'b', 'credentials' => 'c', 'reset_code' => 'd']));
+lc_assert_same('author and zip_code are not secrets', 'author=ann, zip_code=4000',
+    lcLogRedactor::formatCollection(['author' => 'ann', 'zip_code' => '4000']));
+lc_assert_same('URL-carrying header scrubbed', "X-Original-URL: /reset?token=$M",
+    lcLogRedactor::redactHeaderLine('X-Original-URL: /reset?token=abc'));
+lc_assert_same('access key header masked', "X-Access-Key: $M", lcLogRedactor::redactHeaderLine('X-Access-Key: k'));
+lc_assert_same('JWT in a value masked', "next=/cb?x=$M",
+    lcLogRedactor::formatCollection(['next' => '/cb?x=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln']));

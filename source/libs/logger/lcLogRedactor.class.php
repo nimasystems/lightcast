@@ -36,7 +36,7 @@ class lcLogRedactor
 
     /** Parameter, query and nested array keys whose values are never logged. */
     const SENSITIVE_WORDS =
-        'pass|pwd|secret|token|signature|verifier|api[_-]?key|private[_-]?key|authori[sz]ation|card[_-]?(?:number|num|no|code)|cvv|cvc|csc|security[_-]?code|iban|otp';
+        'pass|pwd|secret|token|signature|verifier|api[_-]?key|private[_-]?key|(?:access|secret|auth)[_-]?key|authori[sz]ation|auth(?!or)|credential|sid|sess(?:ion)?|remember|hash|card[_-]?(?:number|num|no|code)|cvv|cvc|csc|security[_-]?code|(?:reset|activation|verification|confirm(?:ation)?)[_-]?code|iban|otp';
 
     /** SENSITIVE_WORDS as a pattern matched against a key name. */
     const SENSITIVE_PARAM = '/(?:' . self::SENSITIVE_WORDS . ')/i';
@@ -59,7 +59,7 @@ class lcLogRedactor
 
     /** Request headers whose values are never logged (besides the special-cased Authorization/Cookie). */
     const SENSITIVE_HEADER =
-        '/^(?:authorization|proxy-authorization|cookie)$|token|secret|signature|api-?key|password|session/i';
+        '/^(?:authorization|proxy-authorization|cookie)$|token|secret|signature|api-?key|access-?key|auth(?!or)|password|session|credential/i';
 
     /** OAuth 1.0 header fields kept as they are. Every other field is masked. */
     const OAUTH_KEEP_FIELDS = ['realm', 'oauth_consumer_key', 'oauth_signature_method', 'oauth_timestamp',
@@ -180,11 +180,8 @@ class lcLogRedactor
             return $name . ': ' . self::MASK;
         }
 
-        if ($lname === 'referer' || $lname === 'origin') {
-            return $name . ': ' . self::redactUrlish($value);
-        }
-
-        return $line;
+        // any other header may carry a URL with a token (Referer, Origin, X-Original-URL, X-Forwarded-Uri...)
+        return $name . ': ' . self::redactUrlish($value);
     }
 
     /**
@@ -437,14 +434,16 @@ class lcLogRedactor
     }
 
     /**
-     * Masks every run of 32 or more hex characters (link tokens, md5/SHA hashes).
+     * Masks every run of 32 or more hex characters (link tokens, md5/SHA hashes) and JSON Web Tokens.
      *
      * @param string $text Any text.
      * @return string The text with such runs replaced by MASK.
      */
     public static function maskHexRuns(string $text): string
     {
-        return (string)preg_replace('/[A-Fa-f0-9]{32,}/', self::MASK, $text);
+        // also JSON Web Tokens (header.payload.signature, the header always starting with eyJ)
+        return (string)preg_replace(['/[A-Fa-f0-9]{32,}/', '/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/'],
+            self::MASK, $text);
     }
 
     /**
