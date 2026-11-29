@@ -647,10 +647,34 @@ class lcProjectConfiguration extends lcConfiguration implements iSupportsDbModel
         ];
     }
 
+    /**
+     * Extra plugin locations, searched before the default ones: override it in the project configuration
+     * class to add e.g. a shared plugins package installed with Composer:
+     *
+     *     protected function getAdditionalPluginLocations()
+     *     {
+     *         return [['path' => 'vendor/nimasystems/lightcast-plugins/plugins', 'web_path' => '/addons/shared/']];
+     *     }
+     *
+     * Each entry is a path (absolute or relative to the project dir) or ['path' => ..., 'web_path' => ...].
+     * A plugin in a later location (the project's own addons/plugins) wins over one with the same name here.
+     *
+     * Plugin locations cannot come from project.yml: plugins are discovered before the YAML configuration
+     * is read, so a plugins.locations key there is not seen when the plugins are looked up.
+     *
+     * @return array
+     */
+    protected function getAdditionalPluginLocations()
+    {
+        return [];
+    }
+
     public function getPluginLocations()
     {
         $locations = isset($this->configuration['plugins']['locations']) && is_array($this->configuration['plugins']['locations']) ?
             $this->configuration['plugins']['locations'] : [self::DEFAULT_PLUGINS_LOCATION];
+
+        $locations = array_merge((array)$this->getAdditionalPluginLocations(), $locations);
 
         if (!$locations) {
             return false;
