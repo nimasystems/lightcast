@@ -241,11 +241,65 @@ class lcHTMLTemplateView extends lcHTMLView implements ArrayAccess, iDebuggable,
         return @file_get_contents($template_filename);
     }
 
+    /** Marks a placeholder for a PARTIAL/FRAGMENT directive taken out of the raw template. */
+    const PARTICLE_MARK = "\x03";
+
+    /** @var array directive markup by placeholder index */
+    protected $particle_placeholders = [];
+
+    /**
+     * Takes the PARTIAL/FRAGMENT directives out of the raw template, before any value is filled in, and puts
+     * placeholders in their place. Only these directives are run afterwards: the filtered output is never
+     * scanned for directives, so no value (alone, next to another value, or inside a comment the template
+     * wrote) can become one.
+     */
+    protected function willApplyFilters($content)
+    {
+        $content = parent::willApplyFilters($content);
+        $this->particle_placeholders = [];
+
+        $self = $this;
+
+        return preg_replace_callback("/<!--\s*(PARTIAL|FRAGMENT)\s*(.*?)\s*-->/i", function ($m) use ($self) {
+            return $self->addParticlePlaceholder($m[0]);
+        }, (string)$content);
+    }
+
+    /**
+     * @param string $directive
+     * @return string
+     * @warning Leave as public (called from a closure)
+     */
+    public function addParticlePlaceholder($directive)
+    {
+        $index = count($this->particle_placeholders);
+        $this->particle_placeholders[$index] = $directive;
+
+        return self::PARTICLE_MARK . 'LCP' . $index . self::PARTICLE_MARK;
+    }
+
     protected function didApplyFilters($content)
     {
-        // parse the content to obtain partials / fragments, then restore the characters the template
-        // filter protected in substituted values (a value can never become a partial or fragment)
-        return lcHTMLTemplateViewFilter::restoreValues($this->parseParticles($content));
+        // run the directives taken from the raw template in place of their placeholders, then restore the
+        // characters the template filter protected in substituted values
+        $self = $this;
+        $content = preg_replace_callback('/' . self::PARTICLE_MARK . 'LCP(\d+)' . self::PARTICLE_MARK . '/', function ($m) use ($self) {
+            return $self->parseParticlePlaceholder((int)$m[1]);
+        }, (string)$content);
+
+        $this->particle_placeholders = [];
+
+        return lcHTMLTemplateViewFilter::restoreValues($content);
+    }
+
+    /**
+     * @param int $index
+     * @return string
+     * @warning Leave as public (called from a closure)
+     */
+    public function parseParticlePlaceholder($index)
+    {
+        return isset($this->particle_placeholders[$index]) ? (string)$this->parseParticles($this->particle_placeholders[$index]) : '';
     }
 
     protected function parseParticles($data)
