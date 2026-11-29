@@ -575,6 +575,18 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
             ]));
     }
 
+    /**
+     * Escapes a string for use as literal text in a preg_replace() replacement, where `\` and `$`
+     * would otherwise be read as back-references (custom head/body code often contains both).
+     *
+     * @param string|null $text
+     * @return string
+     */
+    private static function pregLiteral($text)
+    {
+        return addcslashes((string)$text, '\\$');
+    }
+
     private function processHtmlContent($content)
     {
         if (!$content) {
@@ -720,7 +732,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
 
         // content language
         if ($this->content_lang && $this->htmlver == 5) {
-            $content = preg_replace("/<html/i", '<html ' . 'lang="' . $this->content_lang . '"', $content);
+            $content = preg_replace("/<html/i", '<html ' . 'lang="' . self::pregLiteral($this->content_lang) . '"', $content);
         }
 
         // stylesheets
@@ -914,14 +926,14 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
         // that there is no <body> tag usually in there.. this must be fixed!
 
         if (isset($html_body_custom['end'])) {
-            $content = preg_replace('/<\/body>/i', "\n" . implode("\n", $html_body_custom['end']) . "\n" . '</body>', $content);
+            $content = preg_replace('/<\/body>/i', "\n" . self::pregLiteral(implode("\n", $html_body_custom['end'])) . "\n" . '</body>', $content);
         }
 
         // head parts
         $imploded = implode("\n", $head);
 
         if ($imploded) {
-            $content = preg_replace('/<head>/i', '<head>' . $imploded, $content);
+            $content = preg_replace('/<head>/i', '<head>' . self::pregLiteral($imploded), $content);
         }
 
         unset($head);
@@ -938,7 +950,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
                 unset($name, $value);
             }
 
-            $content = preg_replace('/<body/i', '<body ' . implode(' ', $body_tags), $content);
+            $content = preg_replace('/<body/i', '<body ' . self::pregLiteral(implode(' ', $body_tags)), $content);
 
             unset($body_tags);
         }
@@ -958,11 +970,11 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
             }
 
             if ($start) {
-                $content = preg_replace('/<head>/i', '<head>' . $start, $content);
+                $content = preg_replace('/<head>/i', '<head>' . self::pregLiteral($start), $content);
             }
 
             if ($end) {
-                $content = preg_replace('/<\/head>/i', $end . '</head>', $content);
+                $content = preg_replace('/<\/head>/i', self::pregLiteral($end) . '</head>', $content);
             }
 
             unset($start, $end);
@@ -985,11 +997,11 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
             }
 
             if ($start) {
-                $content = preg_replace('/<body(.*?)>/i', '<body$1>' . "\n" . $start, $content);
+                $content = preg_replace('/<body(.*?)>/i', '<body$1>' . "\n" . self::pregLiteral($start), $content);
             }
 
             if ($end) {
-                $content = preg_replace('/<\/body>/i', $end . "\n" . '</body>', $content);
+                $content = preg_replace('/<\/body>/i', self::pregLiteral($end) . "\n" . '</body>', $content);
             }
 
             unset($start, $end);
