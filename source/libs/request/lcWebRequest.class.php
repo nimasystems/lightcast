@@ -280,15 +280,28 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
                 $this->real_remote_addr[0] : $this->real_remote_addr);
         }
 
-        if ($this->env('HTTP_CLIENT_IP')) {
-            $ip = $this->env('HTTP_CLIENT_IP');
-        } else if ($this->env('HTTP_X_FORWARDED_FOR')) {
-            $ip = $this->env('HTTP_X_FORWARDED_FOR');
-        } else {
-            $ip = $this->env('REMOTE_ADDR');
-        }
+        // REMOTE_ADDR is the resolved client address (see lcRequest::resolveClientIp()). With $first = false
+        // the result is the client followed by the proxies it came through.
+        $client = $this->env('REMOTE_ADDR');
+        $peer = $this->env('REMOTE_ADDR_REAL');
 
-        $this->real_remote_addr = strstr($ip, ',') ? array_filter(explode(',', $ip)) : $ip;
+        if ($first || !$peer || $peer === $client) {
+            $this->real_remote_addr = $client;
+        } else {
+            $hops = [];
+
+            foreach (explode(',', (string)$this->env('HTTP_X_FORWARDED_FOR')) as $hop) {
+                $hop = self::normalizeIp($hop);
+
+                if ($hop) {
+                    $hops[] = $hop;
+                }
+            }
+
+            $pos = array_search($client, $hops, true);
+            $this->real_remote_addr = array_values(array_unique(array_merge([$client],
+                $pos !== false ? array_slice($hops, $pos + 1) : [], [$peer])));
+        }
 
         $addr = ($first && is_array($this->real_remote_addr) && count($this->real_remote_addr) ?
             $this->real_remote_addr[0] : $this->real_remote_addr);
