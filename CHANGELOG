@@ -19,9 +19,11 @@ Fixes:
 - APP: fatal PHP errors are written to the application log at shutdown.
 - REQUEST: lcConsoleRequest::isSecure() (request.console_secure).
 - PROPEL: the propel task warns when it drops a schema.xml table that getDbModels() does not list.
+- PROPEL: a plugin outside addons/plugins gets a models package for its own path, so Propel no longer writes stub models into addons/plugins/<name>/models (which then shadowed the plugin).
 
 Features:
-- PLUGINS: a plugins.locations entry can be {path, web_path} (shared plugins outside addons/plugins).
+- PLUGINS: lcProjectConfiguration::getAdditionalPluginLocations(), overridden in the project configuration class, adds plugin locations (a path or {path, web_path}) searched before addons/plugins, e.g. a shared plugins package under vendor/. (plugins.locations in project.yml is read too late for plugin discovery and never applied.)
+- PLUGINS: a plugin location can carry its own web_path.
 - TASKS: tasks.execution.forbidden stops every console task.
 
 Other:

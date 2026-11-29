@@ -49,6 +49,9 @@ Both lines are maintained. A host project's layout decides its line; projects do
   vendored copies: change them only to fix a bug, and say so in the commit.
 - `shell/cmd` runs tasks against the framework's own app (`source/framework_app/`); task classes for
   it are in `source/assets/tasks/`. Projects have their own `shell/cmd`.
+- Plugin locations: plugins are discovered before the YAML config is read, so `plugins.locations` in
+  `project.yml` has no effect. Add locations by overriding `getAdditionalPluginLocations()` in the
+  project configuration class.
 - Templates: `{$var}` is HTML-escaped (ENT_QUOTES). Inside a JS string use `'{$var:js}'`; `:asis` is raw
   (DEV.md, "Output modifiers").
 - Request log: `lcFileLoggerNG` writes a dump of each request (params, cookies, headers) before its first
