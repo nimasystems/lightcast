@@ -245,7 +245,7 @@ class cProjects extends lcWebController
 {
     protected $use_plugins = [
         'core',
-        'ispdd',
+        'shop',
         'breadcrumbs',
         'email_notifications',
     ];
@@ -260,7 +260,7 @@ class cProjects extends lcWebController
 
         // Assign plugin instances to convenient properties
         $this->core  = $this->getPlugin('core');
-        $this->ispdd = $this->getPlugin('ispdd');
+        $this->shop  = $this->getPlugin('shop');
     }
 }
 ```
