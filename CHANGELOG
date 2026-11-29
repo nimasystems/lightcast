@@ -11,6 +11,7 @@ Security:
 - LOGGER: the per-request dump is redacted (new lcLogRedactor): passwords and other sensitive keys, cookie values, Authorization and other sensitive headers, link tokens and JWTs are masked; CR/LF escaped. logger.redact_request_header: false restores the raw dump.
 - STORAGE: lcStorage::regenerateId() and lcSessionStorage implementation (keeps the data, sends storage.session_id_changed); user.regenerate_session_id rotates on login and logout (off by default). storage.cookie_secure, cookie_httponly, cookie_samesite and use_strict_mode.
 - COOKIES: lcCookie HttpOnly and SameSite (defaults unchanged).
+- REQUEST: lcWebRequest::toSameSitePath() reduces a client-supplied redirect target to a same-site path (open redirect guard).
 
 Fixes:
 - CONTROLLER: the request-argument call style is decided per action (it was per controller class) and accepts subclasses of lcWebRequest; only plain actions get the request object.
