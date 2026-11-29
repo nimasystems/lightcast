@@ -17,6 +17,8 @@ lc_assert_same('spoofed leftmost entry is not taken', '198.51.100.20',
     lcRequest::resolveClientIp('10.0.0.5', '6.6.6.6, 198.51.100.20', $trusted));
 lc_assert_same('two trusted hops are skipped', '198.51.100.20',
     lcRequest::resolveClientIp('127.0.0.1', '198.51.100.20, 172.18.0.3', $trusted));
+lc_assert_same('all hops trusted: the rightmost (an internal client cannot spoof another internal IP)', '192.168.1.10',
+    lcRequest::resolveClientIp('10.0.0.5', '10.1.1.1, 192.168.1.10', $trusted));
 lc_assert_same('result is one address, never a chain', false,
     strpos((string)lcRequest::resolveClientIp('10.0.0.5', '198.51.100.20, 10.0.0.9', $trusted), ','));
 lc_assert_same('IPv6 client through a trusted proxy', '2001:db8::1',
