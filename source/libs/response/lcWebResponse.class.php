@@ -1036,6 +1036,29 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
         }
     }
 
+    /**
+     * The options array for setcookie() (PHP 7.3+) for a cookie.
+     *
+     * @param lcCookie $cookie
+     * @return array
+     */
+    public static function getCookieOptions(lcCookie $cookie)
+    {
+        $options = [
+            'expires' => (int)$cookie->getExpiration(),
+            'path' => (string)$cookie->getPath(),
+            'domain' => (string)$cookie->getDomain(),
+            'secure' => (bool)$cookie->isSecure(),
+            'httponly' => (bool)$cookie->isHttpOnly(),
+        ];
+
+        if ($cookie->getSameSite()) {
+            $options['samesite'] = $cookie->getSameSite();
+        }
+
+        return $options;
+    }
+
     protected function sendCookies()
     {
         $cookies = $this->cookies;
@@ -1059,13 +1082,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
             $cookies = $cookies->getAll();
 
             foreach ($cookies as $sl) {
-                $set = setcookie(
-                    $sl->getName(),
-                    $sl->getValue(),
-                    ($sl->getExpiration() ? $sl->getExpiration() : null),
-                    $sl->getPath(),
-                    $sl->getDomain(),
-                    $sl->IsSecure());
+                $set = setcookie($sl->getName(), (string)$sl->getValue(), self::getCookieOptions($sl));
 
                 if (!$set && DO_DEBUG) {
                     throw new lcSystemException('Could not set cookie ' . $sl->getName());

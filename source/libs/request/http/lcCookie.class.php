@@ -27,14 +27,22 @@ class lcCookie extends lcObj
 {
     const DEFAULT_PATH = '/';
 
+    const SAMESITE_LAX = 'Lax';
+    const SAMESITE_STRICT = 'Strict';
+    const SAMESITE_NONE = 'None';
+
     protected $name;
     protected $value;
     protected $path;
     protected $domain;
     protected $expires;
     protected $secure;
+    protected $httponly;
+    /** @var string|null Lax, Strict or None; null sends no SameSite attribute */
+    protected $samesite;
 
-    public function __construct($name, $value = null, $path = self::DEFAULT_PATH, $domain = null, $expires = null, $secure = false)
+    public function __construct($name, $value = null, $path = self::DEFAULT_PATH, $domain = null, $expires = null, $secure = false,
+                                $httponly = false, $samesite = null)
     {
         parent::__construct();
 
@@ -52,6 +60,8 @@ class lcCookie extends lcObj
         $this->domain = $domain;
         $this->expires = $expires;
         $this->secure = $secure;
+        $this->httponly = (bool)$httponly;
+        $this->setSameSite($samesite);
     }
 
     public function getName()
@@ -109,6 +119,36 @@ class lcCookie extends lcObj
         $this->secure = $secure;
     }
 
+    public function isHttpOnly()
+    {
+        return $this->httponly;
+    }
+
+    public function setHttpOnly($httponly)
+    {
+        $this->httponly = (bool)$httponly;
+    }
+
+    public function getSameSite()
+    {
+        return $this->samesite;
+    }
+
+    /**
+     * @param string|null $samesite Lax, Strict or None (case-insensitive); null or '' sends no attribute.
+     * @throws lcInvalidArgumentException on any other value
+     */
+    public function setSameSite($samesite)
+    {
+        $samesite = $samesite !== null ? ucfirst(strtolower(trim((string)$samesite))) : '';
+
+        if ($samesite !== '' && !in_array($samesite, [self::SAMESITE_LAX, self::SAMESITE_STRICT, self::SAMESITE_NONE], true)) {
+            throw new lcInvalidArgumentException('Invalid SameSite value: ' . $samesite);
+        }
+
+        $this->samesite = $samesite !== '' ? $samesite : null;
+    }
+
     public function setExpiration($expires)
     {
         $this->expires = (int)$expires;
@@ -122,6 +162,8 @@ class lcCookie extends lcObj
             "Path: " . $this->path . "\n" .
             "Domain: " . $this->domain . "\n" .
             "Expires: " . $this->expires . "\n" .
-            "Is Secure: " . $this->secure . "\n\n";
+            "Is Secure: " . $this->secure . "\n" .
+            "HttpOnly: " . $this->httponly . "\n" .
+            "SameSite: " . $this->samesite . "\n\n";
     }
 }
