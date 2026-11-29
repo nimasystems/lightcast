@@ -243,8 +243,9 @@ class lcHTMLTemplateView extends lcHTMLView implements ArrayAccess, iDebuggable,
 
     protected function didApplyFilters($content)
     {
-        // parse the content to obtain partials / fragments
-        return $this->parseParticles($content);
+        // parse the content to obtain partials / fragments, then restore the characters the template
+        // filter protected in substituted values (a value can never become a partial or fragment)
+        return lcHTMLTemplateViewFilter::restoreValues($this->parseParticles($content));
     }
 
     protected function parseParticles($data)
