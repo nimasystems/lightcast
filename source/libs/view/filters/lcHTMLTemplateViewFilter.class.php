@@ -241,7 +241,8 @@ class lcHTMLTemplateViewFilter extends lcViewFilter
             return $value;
         }
 
-        $value = str_replace(self::VALUE_MARK, '', (string)$value);
+        // the marker characters (and lcHTMLTemplateView's directive placeholder mark) cannot come from a value
+        $value = str_replace([self::VALUE_MARK, "\x03"], '', (string)$value);
 
         return strtr($value, [
             '<!--' => self::VALUE_MARK . 'C',

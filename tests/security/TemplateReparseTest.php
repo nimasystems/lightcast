@@ -68,3 +68,35 @@ $view2 = (new ReflectionClass('lcHTMLTemplateView'))->newInstanceWithoutConstruc
 $particles->invoke($view2, 'x <!-- PARTIAL users/list --> y');
 lc_assert_same('a PARTIAL written in the template is still found', 1, count((array)$view2->getControllerActionsToDecorate()));
 lc_assert_true('repeat values with $0 and \\1 are inserted literally', strpos($final, 'cost $0 and \\1 kept') !== false);
+
+// the full view flow: directives are taken from the raw template; the filtered output is never rescanned,
+// so a directive cannot be assembled from two adjacent raw values or from a value inside a template comment
+$full = function ($template, lcIterateParamHolder $params) use ($filter) {
+    $v = (new ReflectionClass('lcHTMLTemplateView'))->newInstanceWithoutConstructor();
+    $pp = new ReflectionProperty('lcHTMLTemplateView', 'particle_placeholders');
+    $pp->setAccessible(true);
+    $pp->setValue($v, []);
+    $will = new ReflectionMethod('lcHTMLTemplateView', 'willApplyFilters');
+    $will->setAccessible(true);
+    $did = new ReflectionMethod('lcHTMLTemplateView', 'didApplyFilters');
+    $did->setAccessible(true);
+    $parse = new ReflectionMethod('lcHTMLTemplateViewFilter', 'parseNodeTemplate');
+    $parse->setAccessible(true);
+
+    $content = $will->invoke($v, $template);
+    $content = lcHTMLTemplateViewFilter::restoreValues($parse->invoke($filter, $params, $content), false);
+
+    return [$did->invoke($v, $content), $v];
+};
+
+$h = new lcIterateParamHolder();
+$h['a'] = '<!';
+$h['b'] = '-- FRAGMENT /etc/passwd -->';
+$h['c'] = 'FRAGMENT /etc/hostname';
+$h['d'] = "\x03LCP0\x03";
+list($out2, $v2) = $full('<p>{$a:asis}{$b:asis}</p><!-- {$c} --><i>{$d}</i><!-- PARTIAL users/list -->', $h);
+
+lc_assert_same('directive from two raw values: not run', [], (array)$v2->getFragmentsToDecorate());
+lc_assert_same('the template PARTIAL still runs, once', 1, count((array)$v2->getControllerActionsToDecorate()));
+lc_assert_true('values shown as text', strpos($out2, '<!-- FRAGMENT /etc/passwd -->') !== false && strpos($out2, '<!-- FRAGMENT /etc/hostname -->') !== false);
+lc_assert_true('a forged placeholder in a value does nothing', strpos($out2, '<i>LCP0</i>') !== false);
