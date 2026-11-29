@@ -95,6 +95,141 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
         parent::initialize();
 
         $this->call_style = $this->configuration['controller.call_style'];
+
+        // request.trusted_proxies: the proxies allowed to set X-Forwarded-For (IPs or CIDR ranges;
+        // an empty list trusts none). When not set, DEFAULT_TRUSTED_PROXIES applies.
+        $trusted = $this->configuration['request.trusted_proxies'];
+
+        if ($trusted !== null) {
+            $this->trusted_proxies = array_values(array_filter(array_map('trim', (array)$trusted)));
+
+            if (is_array($this->env)) {
+                $this->env['REMOTE_ADDR'] = $this->_env('REMOTE_ADDR');
+            }
+        }
+    }
+
+    /**
+     * Proxies trusted to set X-Forwarded-For when request.trusted_proxies is not configured:
+     * loopback and private networks (a reverse proxy or load balancer on the same host or network).
+     */
+    const DEFAULT_TRUSTED_PROXIES = [
+        '127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '::1/128', 'fc00::/7',
+    ];
+
+    protected $trusted_proxies = self::DEFAULT_TRUSTED_PROXIES;
+
+    /**
+     * Resolves the client IP address.
+     *
+     * The X-Forwarded-For chain is read only when the connecting peer is a trusted proxy. It is then
+     * walked from the right (the hop nearest to us), skipping trusted proxies; the first address that
+     * is not trusted is the client. Headers a client can set itself (Client-IP, the leftmost
+     * X-Forwarded-For entry) are never taken on trust, and the result is always a single address.
+     *
+     * @param string|null $peer The connecting peer (REMOTE_ADDR).
+     * @param string|null $forwarded_for The X-Forwarded-For header.
+     * @param array $trusted_proxies IPs or CIDR ranges.
+     * @return string|null
+     */
+    public static function resolveClientIp($peer, $forwarded_for, array $trusted_proxies)
+    {
+        $peer = self::normalizeIp($peer);
+
+        if (!$peer || !$forwarded_for || !self::ipInRanges($peer, $trusted_proxies)) {
+            return $peer;
+        }
+
+        $chain = [];
+
+        foreach (explode(',', (string)$forwarded_for) as $hop) {
+            $hop = self::normalizeIp($hop);
+
+            if ($hop) {
+                $chain[] = $hop;
+            }
+
+            unset($hop);
+        }
+
+        for ($i = count($chain) - 1; $i >= 0; $i--) {
+            if (!self::ipInRanges($chain[$i], $trusted_proxies)) {
+                return $chain[$i];
+            }
+        }
+
+        // every hop is a trusted proxy: the leftmost one is the nearest to the client
+        return $chain ? $chain[0] : $peer;
+    }
+
+    /**
+     * A valid IP address without brackets or port, or null.
+     *
+     * @param string|null $ip
+     * @return string|null
+     */
+    public static function normalizeIp($ip)
+    {
+        $ip = trim((string)$ip);
+
+        if (preg_match('/^\[([0-9a-fA-F:.]+)\](?::\d+)?$/', $ip, $m)) {
+            $ip = $m[1];
+        } else if (preg_match('/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/', $ip, $m)) {
+            $ip = $m[1];
+        }
+
+        return filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : null;
+    }
+
+    /**
+     * Whether an IP address is in any of the given IPs or CIDR ranges (IPv4 and IPv6).
+     *
+     * @param string $ip
+     * @param array $ranges
+     * @return bool
+     */
+    public static function ipInRanges($ip, array $ranges)
+    {
+        $ip_bin = @inet_pton((string)$ip);
+
+        if ($ip_bin === false) {
+            return false;
+        }
+
+        foreach ($ranges as $range) {
+            $parts = explode('/', (string)$range, 2);
+            $net_bin = @inet_pton(trim($parts[0]));
+
+            if ($net_bin === false || strlen($net_bin) !== strlen($ip_bin)) {
+                continue;
+            }
+
+            $max_bits = strlen($ip_bin) * 8;
+            $bits = isset($parts[1]) && $parts[1] !== '' ? (int)$parts[1] : $max_bits;
+
+            if ($bits < 0 || $bits > $max_bits) {
+                continue;
+            }
+
+            $bytes = intdiv($bits, 8);
+            $rem = $bits % 8;
+
+            if (substr($ip_bin, 0, $bytes) !== substr($net_bin, 0, $bytes)) {
+                continue;
+            }
+
+            if ($rem) {
+                $mask = (0xff << (8 - $rem)) & 0xff;
+
+                if ((ord($ip_bin[$bytes]) & $mask) !== (ord($net_bin[$bytes]) & $mask)) {
+                    continue;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     public function getAllKeys()
@@ -441,6 +576,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
         $merged_env_vars['HTTP_BASE'] = isset($merged_env_vars['HTTP_BASE']) ? $merged_env_vars['HTTP_BASE'] : null;
         $merged_env_vars['PATH_INFO'] = isset($merged_env_vars['PATH_INFO']) ? $merged_env_vars['PATH_INFO'] : null;
         $merged_env_vars['SCRIPT_URL'] = isset($merged_env_vars['SCRIPT_URL']) ? $merged_env_vars['SCRIPT_URL'] : null;
+        $merged_env_vars['REMOTE_ADDR_REAL'] = null; // computed by _env(): the connecting peer
 
         foreach ($merged_env_vars as $key => $val) {
             $this->env[$key] = $this->_env($key);
@@ -477,21 +613,12 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
         }
 
         if ($key == 'REMOTE_ADDR_REAL') {
-            $val = $_SERVER['REMOTE_ADDR'];
-
-            if ($addr = $this->_env('HTTP_PC_REMOTE_ADDR')) {
-                $val = $addr;
-            }
-
-            unset($addr);
-        } else if ($key == 'REMOTE_ADDR' /*&& $val == $this->_env('SERVER_ADDR')*/) {
-            if ($forwarded_for = $this->_env('HTTP_X_FORWARDED_FOR')) {
-                $val = $forwarded_for;
-            } else if ($addr = $this->_env('HTTP_PC_REMOTE_ADDR')) {
-                $val = $addr;
-            }
-
-            unset($forwarded_for, $addr);
+            // the address of the connecting peer (the proxy, when behind one)
+            $val = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null;
+        } else if ($key == 'REMOTE_ADDR') {
+            // the client address: X-Forwarded-For is used only when the peer is a trusted proxy
+            $val = self::resolveClientIp(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null,
+                $this->_env('HTTP_X_FORWARDED_FOR'), $this->trusted_proxies);
         }
 
         if ($val) {

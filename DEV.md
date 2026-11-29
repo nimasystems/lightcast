@@ -609,6 +609,23 @@ $request->getRawPostData()
 $request->getUploadedFile('field')
 ```
 
+#### Client IP behind a proxy
+
+`getRemoteAddr()` and `getRealRemoteAddr()` return the client address. `X-Forwarded-For` is used only
+when the connecting peer is a trusted proxy. The chain is then walked from the right, skipping trusted
+proxies, so a client can't fake its address by sending the header itself. `Client-IP` is never used. The
+connecting peer itself is in `$request->env('REMOTE_ADDR_REAL')`.
+
+Trusted proxies default to loopback and private networks. Set them explicitly in `settings.yml` (an empty
+list trusts none):
+
+```yaml
+request:
+  trusted_proxies:
+    - 10.0.0.0/8
+    - 173.245.48.0/20   # e.g. a CDN's published ranges
+```
+
 ### `lcWebResponse`
 
 ```php
