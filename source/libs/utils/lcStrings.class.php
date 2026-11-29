@@ -307,13 +307,18 @@ class lcStrings
 
     # prepare a string for javascript
 
+    /**
+     * Decodes named and numeric HTML entities to UTF-8 text.
+     *
+     * The old implementation used preg_replace()'s /e modifier, which PHP 7 removed, so it always
+     * returned null.
+     *
+     * @param string|null $string
+     * @return string
+     */
     public static function unhtmlentities($string)
     {
-        $trans_tbl = get_html_translation_table(HTML_ENTITIES);
-        $trans_tbl = array_flip($trans_tbl);
-        $ret = strtr($string, $trans_tbl);
-
-        return preg_replace('/&#(\d+);/me', "chr('\\1')", $ret);
+        return html_entity_decode((string)$string, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     // stripslashes - recursive on arrays

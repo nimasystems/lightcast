@@ -31,7 +31,7 @@ class lcPageIterateCounter
     {
         $numHits = (int)$numHits;
         $limit = (int)$limit;
-        $page = (int)$page;
+        $page = (int)$page ?: 1; // a missing or zero page means the first page
         $group_limiter = (int)$group_limiter;
 
         if (!$limit || !$page || !$group_limiter) {
