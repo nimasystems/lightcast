@@ -39,6 +39,7 @@ class lcFileLoggerNG extends lcLogger
     protected $channels;
     protected $default_channel = self::DEFAULT_CHANNEL;
     protected $dont_log_request_header;
+    protected $redact_request_header = true;
 
     protected $request;
 
@@ -78,6 +79,8 @@ class lcFileLoggerNG extends lcLogger
         $this->initSyslog();
 
         $this->dont_log_request_header = (bool)$this->configuration['logger.no_request_header'];
+        // logger.redact_request_header: false writes the request dump unredacted (default: redacted)
+        $this->redact_request_header = $this->configuration['logger.redact_request_header'] !== false;
 
         $this->event_dispatcher->connect('request.startup', $this, 'onRequestStart');
     }
@@ -292,7 +295,16 @@ class lcFileLoggerNG extends lcLogger
 
         assert(isset($this->request));
 
-        if ($this->request instanceof lcWebRequest) {
+        if ($this->request instanceof lcWebRequest && $this->redact_request_header) {
+            try {
+                $this->saved_request_header = lcLogRedactor::buildRequestDump($this->request,
+                    (string)$this->configuration->getApplicationName(), $this->getTimeTick());
+            } catch (Exception $e) {
+                // fail closed: no request details rather than unredacted ones
+                $this->saved_request_header = "\r\n******************** REQUEST START [" . $this->getTimeTick() .
+                    '] (request details withheld: ' . get_class($e) . ")\r\n\r\n";
+            }
+        } else if ($this->request instanceof lcWebRequest) {
             $request = $this->request;
 
             // initialize new log buffer
