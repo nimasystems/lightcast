@@ -335,20 +335,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
      */
     public function has($offset)
     {
-        $tmp = null;
-
-        /** @noinspection PhpUnusedLocalVariableInspection */
-        /** @noinspection OnlyWritesOnParameterInspection */
-        $configuration = $this->configuration;
-
-        $arr_str = '$configuration[\'' . str_replace('.', '\'][\'', $offset) . '\']';
-
-        $eval_str = '$tmp = isset(' . $arr_str . ');';
-
-        eval($eval_str);
-
-        /** @noinspection PhpExpressionAlwaysNullInspection */
-        return $tmp;
+        return $this->get($offset) !== null;
     }
 
     // @codingStandardsIgnoreStart
@@ -370,20 +357,18 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
      */
     public function get($offset)
     {
-        /** @noinspection PhpUnusedLocalVariableInspection */
-        /** @noinspection OnlyWritesOnParameterInspection */
-        $configuration = $this->configuration;
+        // walks the array; the key used to be pasted into PHP code and run with eval()
+        $value = $this->configuration;
 
-        $arr_str = '$configuration[\'' . str_replace('.', '\'][\'', $offset) . '\']';
-        $arr_str = '(isset(' . $arr_str . ') ? ' . $arr_str . ' : null)';
+        foreach (explode('.', (string)$offset) as $key) {
+            if (!is_array($value) || !isset($value[$key])) {
+                return null;
+            }
 
-        $tmp = null;
-        $eval_str = '$tmp = ' . $arr_str . ';';
+            $value = $value[$key];
+        }
 
-        eval($eval_str);
-
-        /** @noinspection PhpExpressionAlwaysNullInspection */
-        return $tmp;
+        return $value;
     }
 
     /**
@@ -404,10 +389,24 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
     public function set($offset, /** @noinspection PhpUnusedParameterInspection */
                         $value = null)
     {
-        $arr_str = '$this->configuration[\'' . str_replace('.', '\'][\'', $offset) . '\']';
-        $eval_str = $arr_str . ' = $value;';
+        if (!is_array($this->configuration)) {
+            $this->configuration = [];
+        }
 
-        return eval($eval_str);
+        $target = &$this->configuration;
+
+        foreach (explode('.', (string)$offset) as $key) {
+            if (!isset($target[$key]) || !is_array($target[$key])) {
+                $target[$key] = [];
+            }
+
+            $target = &$target[$key];
+        }
+
+        $target = $value;
+        unset($target);
+
+        return null;
     }
 
     /**
@@ -425,9 +424,26 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
      */
     public function remove($name)
     {
-        $arr_str = '$this->configuration[\'' . str_replace('.', '\'][\'', $name) . '\']';
-        $eval_str = 'unset(' . $arr_str . ');';
-        return eval($eval_str);
+        $keys = explode('.', (string)$name);
+        $last = array_pop($keys);
+        $target = &$this->configuration;
+
+        foreach ($keys as $key) {
+            if (!is_array($target) || !isset($target[$key])) {
+                unset($target);
+                return null;
+            }
+
+            $target = &$target[$key];
+        }
+
+        if (is_array($target)) {
+            unset($target[$last]);
+        }
+
+        unset($target);
+
+        return null;
     }
 
     /**

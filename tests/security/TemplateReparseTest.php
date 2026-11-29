@@ -11,7 +11,7 @@
 
 class lcTestReparseConfig extends lcConfiguration
 {
-    public function getConfigParserVars()
+    public function getConfigParserVars(): array
     {
         return [];
     }
