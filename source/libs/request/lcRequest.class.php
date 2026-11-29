@@ -158,8 +158,10 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
             }
         }
 
-        // every hop is a trusted proxy: the leftmost one is the nearest to the client
-        return $chain ? $chain[0] : $peer;
+        // every hop is in a trusted range (e.g. a client inside the private network): only the rightmost
+        // entry is known to be genuine (our trusted peer appended it); anything left of it may have been
+        // sent by the client itself
+        return $chain ? $chain[count($chain) - 1] : $peer;
     }
 
     /**
