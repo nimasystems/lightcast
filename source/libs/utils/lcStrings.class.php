@@ -313,18 +313,17 @@ class lcStrings
     # prepare a string for javascript
 
     /**
-     * @param $string
-     * @return array|string|string[]|null
+     * Decodes named and numeric HTML entities to UTF-8 text.
+     *
+     * The old implementation passed the whole match array to chr(): a TypeError on PHP 8, and the
+     * numeric entity dropped with a warning on PHP 7.4.
+     *
+     * @param string|null $string
+     * @return string
      */
     public static function unhtmlentities($string)
     {
-        $trans_tbl = get_html_translation_table(HTML_ENTITIES);
-        $trans_tbl = array_flip($trans_tbl);
-        $ret = strtr($string, $trans_tbl);
-
-        return preg_replace_callback('/&#(\d+);/m', function ($r) {
-            return chr($r);
-        }, $ret);
+        return html_entity_decode((string)$string, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     // stripslashes - recursive on arrays

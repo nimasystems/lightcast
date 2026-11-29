@@ -246,7 +246,7 @@ class lcSys
             return $var;
         }
 
-        return '/var';
+        return '/tmp';
     }
 
     public static function getScriptOwner()
