@@ -329,7 +329,7 @@ class tPropel extends lcTaskController
                 $options['context_name'] = (is_numeric($name) ? '' : $name);
 
                 // if a plugin - set package, otherwise 'models'
-                $options['package'] = ($type_name == 'plugin') ? 'addons.plugins.' . htmlspecialchars($name) . '.models' : 'models';
+                $options['package'] = ($type_name == 'plugin') ? $this->getPluginModelsPackage($name, dirname($path)) : 'models';
 
                 $this->fixSchema($target_filename, $options, (array)$schema_details['models']);
 
@@ -416,6 +416,41 @@ class tPropel extends lcTaskController
     {
         /** @noinspection PhpUndefinedMethodInspection */
         return ($this->configuration->getProjectConfiguration() instanceof iSupportsDbModels ? $this->configuration->getProjectConfiguration()->getDbModels() : null);
+    }
+
+    /**
+     * The Propel package of a plugin's models, which decides where Propel writes the model stub classes.
+     *
+     * A plugin in addons/plugins keeps the 'addons.plugins.<name>.models' package. A plugin anywhere else
+     * under the project (e.g. a shared package in vendor/) gets a package for its own path
+     * ('vendor.<...>.<name>.models'):
+     * with the fixed package, Propel wrote stubs into addons/plugins/<name>/models, and that new directory
+     * then shadowed the real plugin.
+     *
+     * @param string $plugin_name
+     * @param string $plugin_dir
+     * @return string
+     */
+    private function getPluginModelsPackage($plugin_name, $plugin_dir)
+    {
+        $default = 'addons.plugins.' . htmlspecialchars($plugin_name) . '.models';
+
+        $root = realpath($this->configuration->getAppRootDir());
+        $dir = realpath($plugin_dir);
+
+        if (!$root || !$dir || strpos($dir, $root . DS) !== 0) {
+            return $default;
+        }
+
+        $relative = str_replace(DS, '/', substr($dir, strlen($root) + 1));
+
+        if ($relative === 'addons/plugins/' . $plugin_name) {
+            return $default;
+        }
+
+        // a dotted package maps to the same path (Propel turns the dots into slashes) and also names the
+        // generated SQL file; a directory name with a dot in it needs the path form
+        return strpos($relative, '.') === false ? str_replace('/', '.', $relative) . '.models' : $relative . '/models';
     }
 
     private function getPluginModels($plugin_name, $plugin_path)
