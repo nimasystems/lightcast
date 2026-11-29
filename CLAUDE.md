@@ -18,7 +18,6 @@ Both lines are maintained. A host project's layout decides its line; projects do
 - The lines have diverged (2.0 renamed `source/assets/tasks` → `Tasks`, removed the project
   templates, rewrote config/plugin/database classes). A fix on one line is not on the other: port it
   by hand and tag each line separately.
-- `origin/2.0` lags the `2.0.0` tag by the five security commits; it has not been fast-forwarded.
 - The 2.0 branch has its own, more detailed CLAUDE.md. It describes 2.x (PSR-4 host code,
   `app/local/lightcast` override, `strict_types`), and most of it does not apply here.
 - Tag `1.5.31` (deb1339) is **not** on master: it points into the 2.0 line. Leave it, skip it, and pin
@@ -30,32 +29,41 @@ Both lines are maintained. A host project's layout decides its line; projects do
 
 ## Verifying Changes
 
-- There is no test suite on this line (2.x has `tests/security/`, plain PHP, run with
-  `php tests/security/run.php`).
-- Target **PHP 7.4** syntax (production hosts run 7.4; `composer.json` allows `>=7.1`). The code has
-  no `strict_types`, typed properties, arrow functions or `void` returns; don't introduce PHP 8 syntax.
-  The local `php` is 8.x, so `php -l` doesn't catch 8.x-only syntax and floods you with deprecations.
+- `php tests/run.php` runs every regression check under `tests/` (`security/`, `regression/`): plain
+  PHP scripts, no PHPUnit, exit code 1 on failure. Run them on **PHP 7.4**, e.g.
+  `docker run --rm -v "$PWD":/app -w /app devilbox/php-fpm:7.4-prod php tests/run.php`. The Redis check
+  is skipped unless `LC_TEST_REDIS` and `LC_TEST_PREDIS_AUTOLOAD` are set. Add a `*Test.php` file for
+  every fix, and make sure it fails before the fix.
+- Target **PHP 7.4** (`composer.json` requires `>=7.4`; production hosts run 7.4). The code has no
+  `strict_types` and few typed properties; don't introduce PHP 8 syntax. The local `php` is 8.x, so
+  `php -l` doesn't catch 8.x-only syntax and floods you with deprecations.
 - The real check is a host project on the same line: point its `nimasystems/lightcast` at the branch
   or commit and exercise the affected path (web request, `./shell/cmd` task, Propel build).
 
 ## Layout and Gotchas
 
 - `source/libs/` is the framework kernel: global `lc*` classes, no namespaces, one class per
-  `*.class.php`. `source/3rdparty/` (Propel, Phing, PHPMailer, spyc, ...) and `source/packages/` are
+  `*.class.php`. **A new class must be added to `source/assets/misc/autoload/autoload.php`**: production
+  loads framework classes only from that committed map (it is rebuilt only with `DO_DEBUG`).
+  `tests/regression/FrameworkClassMapTest.php` fails when one is missing. `source/3rdparty/` (Propel, Phing, PHPMailer, spyc, ...) and `source/packages/` are
   vendored copies: change them only to fix a bug, and say so in the commit.
 - `shell/cmd` runs tasks against the framework's own app (`source/framework_app/`); task classes for
   it are in `source/assets/tasks/`. Projects have their own `shell/cmd`.
-- Request log: `lcFileLoggerNG::onRequestStart()` writes each request's GET/POST/PUT/DELETE params,
-  cookies and headers to the log, including passwords and session cookies.
-  `logger.no_request_header: true` turns it off. This has put plaintext passwords into production
-  logs. Lightcast has no redaction yet (true on 2.x as well).
-- Known security gaps on 1.5.x (fixed only in 2.0.0, by the 2026-11 security audit work):
-  - `{$var}` in templates uses bare `htmlspecialchars()` (`lcHTMLTemplateViewFilter`), so single
-    quotes are not escaped. There is no `:js` modifier.
-  - `lcWebResponse` adds `; charset=` only to `text/*` content types.
-  - `lcRedis::set()` without a `lifetime` calls `SETEX` with a null TTL, which Redis rejects. With
-    no server configured you get an undefined-index notice instead of an error.
-  - The bundled PHPMailer is 6.1.4 (2.0.0 still bundles the same version).
+- Templates: `{$var}` is HTML-escaped (ENT_QUOTES). Inside a JS string use `'{$var:js}'`; `:asis` is raw
+  (DEV.md, "Output modifiers").
+- Request log: `lcFileLoggerNG` writes a dump of each request (params, cookies, headers) before its first
+  log line. `lcLogRedactor` builds it with secrets masked; `logger.redact_request_header: false` restores
+  the raw dump, `logger.no_request_header: true` turns it off.
+- Config: `env(NAME)` in YAML is resolved after parsing (`lcYamlFileParser::resolveEnvVars()`); an unset
+  variable is null, not the literal `env(NAME)`.
+- Client IP: `getRemoteAddr()` is the client behind trusted proxies only (`request.trusted_proxies`,
+  default loopback and private networks). Never read `X-Forwarded-For` or `Client-IP` directly.
+- Sessions: `storage.cookie_secure|cookie_httponly|cookie_samesite|use_strict_mode` and
+  `user.regenerate_session_id` (off by default; see DEV.md "Session security" before turning it on).
+- `renderRaw()` defaults to `text/html`: pass the content type for anything that isn't HTML.
+- `lcSys::correctShellParam()` adds backslashes *and* escapeshellarg()'s quotes. Don't use it in new code
+  (use `escapeshellarg()`), and don't "fix" it: existing callers depend on its exact output.
+- Still open: the bundled PHPMailer is 6.1.4 and the bundled Propel 1.7.2-dev blocks PHP 8.
 
 ## Coding Rules
 
