@@ -658,18 +658,26 @@ class lcProjectConfiguration extends lcConfiguration implements iSupportsDbModel
 
         $locations_new = [];
 
-        foreach ($locations as $path) {
+        // each location is a path, or {path: ..., web_path: ...} for plugins whose web assets are served from
+        // somewhere other than /addons/plugins/ (e.g. shared plugins installed under vendor/)
+        foreach ($locations as $location) {
+            $path = is_array($location) ? (isset($location['path']) ? (string)$location['path'] : '') : (string)$location;
+            $web_path = is_array($location) && !empty($location['web_path']) ? (string)$location['web_path'] : '/addons/plugins/';
+
+            if ($path === '') {
+                throw new lcConfigException('plugins.locations: an entry has no path');
+            }
+
             $path = lcMisc::isPathAbsolute($path) ? $path : ($this->app_root_dir . DS . $path);
 
-            // TODO: Think how to allow assets_path in configuration so it is not hardcoded to this
             $locations_new[] = [
                 'context_type' => lcSysObj::CONTEXT_PROJECT,
                 'context_name' => $this->getProjectName(),
                 'path' => $path,
-                'web_path' => '/addons/plugins/',
+                'web_path' => rtrim($web_path, '/') . '/',
             ];
 
-            unset($path);
+            unset($location, $path, $web_path);
         }
 
         return $locations_new;
