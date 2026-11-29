@@ -30,6 +30,17 @@ abstract class lcStorage extends lcResidentObj implements iProvidesCapabilities,
      */
     abstract public function getSessionId();
 
+    /**
+     * Gives the session a new id, keeping its data, and drops the old id (the session fixation defence:
+     * rotate on login and logout).
+     *
+     * @return bool false when this storage has no session id to rotate
+     */
+    public function regenerateId()
+    {
+        return false;
+    }
+
     public function initialize()
     {
         parent::initialize();

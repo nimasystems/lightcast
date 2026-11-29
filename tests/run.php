@@ -6,6 +6,9 @@
  */
 require __DIR__ . '/security/bootstrap.php';
 
+// buffer the output so checks that need headers unsent (sessions, cookies) can run
+ob_start();
+
 foreach (glob(__DIR__ . '/*/*Test.php') as $test) {
     echo basename(dirname($test)) . '/' . basename($test) . "\n";
     require $test;

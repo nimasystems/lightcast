@@ -86,9 +86,25 @@ class lcSessionStorage extends lcStorage implements iDebuggable
         $use_only_cookies = isset($configuration['storage.use_only_cookies']) ? (bool)$configuration['storage.use_only_cookies'] : true;
         ini_set('session.use_only_cookies', $use_only_cookies);
 
-        // if these are ever needed some day - we'll add them
-        //ini_set('session.cookie_secure', 'off');
-        //ini_set('session.cookie_httponly', '1');
+        // session cookie flags and strict mode; each is set only when configured (php.ini applies otherwise)
+        foreach (['cookie_secure', 'cookie_httponly', 'use_strict_mode'] as $flag) {
+            if (isset($configuration['storage.' . $flag])) {
+                ini_set('session.' . $flag, $configuration['storage.' . $flag] ? '1' : '0');
+            }
+        }
+
+        // storage.cookie_samesite: Lax, Strict or None
+        $cookie_samesite = (string)$configuration['storage.cookie_samesite'];
+
+        if ($cookie_samesite !== '') {
+            $cookie_samesite = ucfirst(strtolower(trim($cookie_samesite)));
+
+            if (!in_array($cookie_samesite, [lcCookie::SAMESITE_LAX, lcCookie::SAMESITE_STRICT, lcCookie::SAMESITE_NONE], true)) {
+                throw new lcConfigException('Invalid storage.cookie_samesite: ' . $cookie_samesite);
+            }
+
+            ini_set('session.cookie_samesite', $cookie_samesite);
+        }
 
         // use_trans_sid
         $use_trans_sid = isset($configuration['storage.use_trans_sid']) ? (bool)$configuration['storage.use_trans_sid'] : false;
@@ -144,6 +160,27 @@ class lcSessionStorage extends lcStorage implements iDebuggable
     public function getShortDebugInfo()
     {
         return false;
+    }
+
+    public function regenerateId()
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return false;
+        }
+
+        $old_session_id = $this->session_id;
+
+        // the data lives in $this->storage and is written to the new id at shutdown
+        if (!session_regenerate_id(true)) {
+            return false;
+        }
+
+        $this->session_id = session_id();
+
+        $this->event_dispatcher->notify(new lcEvent('storage.session_id_changed', $this,
+            ['old_session_id' => $old_session_id, 'session_id' => $this->session_id]));
+
+        return true;
     }
 
     public function getSessionId()
