@@ -15,3 +15,5 @@ lc_assert_same('javascript: refused', null, lcWebRequest::toSameSitePath('javasc
 lc_assert_same('userinfo trick refused', null, lcWebRequest::toSameSitePath('https://admin.example.com@evil.example/', $h));
 lc_assert_same('array refused', null, lcWebRequest::toSameSitePath(['/x'], $h));
 lc_assert_same('control characters refused', null, lcWebRequest::toSameSitePath("/x\r\nLocation: //evil", $h));
+lc_assert_same('same host, protocol-relative path refused', null, lcWebRequest::toSameSitePath('https://admin.example.com//evil.example/x', $h));
+lc_assert_same('same host, backslash path refused', null, lcWebRequest::toSameSitePath('https://admin.example.com/\\evil.example', $h));
