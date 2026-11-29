@@ -837,6 +837,12 @@ abstract class lcController extends lcBaseController
 
     private static $req_arguments_chk = [];
 
+    /**
+     * Whether an action takes the request object as its first argument (request/response call style).
+     *
+     * True when the first parameter is type-hinted with $request_cls_name or any subclass of it. Built-in
+     * types (`int $id`) are never a request. Cached per controller class and action.
+     */
     protected static function checkShouldUseRequestArgument(lcWebController $controller, $action, $request_cls_name)
     {
         $controller_name = get_class($controller);
@@ -846,22 +852,8 @@ abstract class lcController extends lcBaseController
             $params = $r->getParameters();
             $ptype = $params ? $params[0]->getType() : null;
 
-            $ptype_matches = $ptype && $ptype->getName() == $request_cls_name;
-
-            if ($ptype_matches) {
-                self::$req_arguments_chk[$controller_name][$action] = true;
-            } else if ($ptype) {
-                // check parent
-                $r = new ReflectionClass($ptype->getName());
-                $parent = $r->getParentClass();
-                $parent_name = $parent ? $parent->getName() : null;
-
-                $ptype_matches = $parent_name && $parent_name == $request_cls_name;
-
-                self::$req_arguments_chk[$controller_name][$action] = $ptype_matches;
-            } else {
-                self::$req_arguments_chk[$controller_name][$action] = false;
-            }
+            self::$req_arguments_chk[$controller_name][$action] = $ptype instanceof ReflectionNamedType &&
+                !$ptype->isBuiltin() && is_a($ptype->getName(), $request_cls_name, true);
         }
 
         return self::$req_arguments_chk[$controller_name][$action];
