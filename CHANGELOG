@@ -7,6 +7,16 @@ Security:
 - REQUEST: the client IP comes from X-Forwarded-For only through trusted proxies (request.trusted_proxies; default loopback and private networks), walked from the right, always one address. Client-IP and PC-Remote-Addr are no longer read. REMOTE_ADDR_REAL is the connecting peer.
 - LOGGER: the per-request dump is redacted (new lcLogRedactor): passwords and other sensitive keys, cookie values, Authorization and other sensitive headers, link tokens and JWTs are masked; CR/LF escaped. logger.redact_request_header: false restores the raw dump.
 - STORAGE: lcStorage::regenerateId() and lcSessionStorage implementation (keeps the data, sends storage.session_id_changed); user.regenerate_session_id rotates on login and logout (off by default). storage.cookie_secure, cookie_httponly, cookie_samesite and use_strict_mode.
+- VIEW: values substituted into a template are no longer parsed as template code again (repeat blocks, subnodes): stored text such as `{$x:config}`, `{$x:env}` or `<!-- FRAGMENT /etc/passwd -->` is output as text. PARTIAL and FRAGMENT directives are taken from the template itself only, not from rendered output.
+- CONFIG: lcConfiguration no longer builds and eval()s PHP code from a configuration key (a crafted key was code execution).
+- CONTROLLER: an action filter's denial is final: a later filter with no opinion no longer turns it into an allow, and an allow no longer skips later filters.
+- ERRORS: outside debug mode, clients (XHR/JSON, text, XML, JS, CSS error output, web service errors) see the message of a user-facing lcException only; system errors (PDO/Propel, PHP, database, IO, configuration exceptions, or an exception wrapping one) show "System Error" (lcErrorHandler::getClientMessage()).
+- ERRORS: exception e-mails mask secrets in request parameters and the debug snapshot (lcLogRedactor), show only request-related $_SERVER keys (no .env values), and HTML-escape every value.
+- CONFIG: DO_DEBUG needs an explicit APP_ENV (environment, .env or .env.local) or APP_DEBUG: with APP_ENV set nowhere, Dotenv's 'dev' default turned debug on. A warning is logged; the dev configuration is still used.
+- REQUEST: the index.php?/path rewrite of REQUEST_URI from argv is opt-in (LC_QUERY_STRING_PATH=1): with register_argc_argv on, GET /?/admin/... was routed as /admin/..., past web server path rules.
+- REQUEST: X-Forwarded-Proto counts only from trusted proxies; HTTPS=off is plain HTTP (lcWebRequest::isHttpsEnv()).
+- UTILS: lcStrings::randomString() uses random_int() (it reseeded mt_rand() from the time on every call).
+- VALIDATORS: lcUrlValidator is anchored at both ends ("javascript:...//example.com" passed).
 
 Fixes:
 - RESPONSE: downloads no longer call ob_flush() without an output buffer (from 1.5.30).
