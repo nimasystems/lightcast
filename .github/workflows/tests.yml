@@ -1,0 +1,36 @@
+name: tests
+
+on:
+  push:
+    branches: [master, '2.0', 'phase2/**']
+    tags: ['*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 7.4 is what the hosts run; the code must not use PHP 8-only syntax
+        php: ['7.4']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_mysql, sodium, intl
+          coverage: none
+          tools: none
+
+      - name: Lint (php -l on the framework kernel)
+        run: |
+          find source/libs tests -name '*.php' -print0 | xargs -0 -n 50 -P 4 php -l -d display_errors=1 > /tmp/lint.log || { grep -v '^No syntax errors' /tmp/lint.log; exit 1; }
+
+      - name: Regression checks
+        run: php tests/run.php
