@@ -99,6 +99,33 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
     public function initialize()
     {
         parent::initialize();
+
+        // request.trusted_proxies is known now: decide X-Forwarded-Proto with it
+        if (is_array($this->env) && $this->protocol) {
+            $this->protocol = self::isHttpsEnv($this->env, $this->trusted_proxies) ? self::HTTP_PROTO_HTTPS : self::HTTP_PROTO_HTTP;
+        }
+    }
+
+    /**
+     * Whether the request came over HTTPS: HTTPS / REDIRECT_HTTPS set and not "off" (IIS sets HTTPS=off for
+     * plain HTTP), or X-Forwarded-Proto: https from a trusted proxy (any client can send the header).
+     *
+     * @param array $env server variables
+     * @param array $trusted_proxies IPs or CIDR ranges
+     * @return bool
+     */
+    public static function isHttpsEnv(array $env, array $trusted_proxies)
+    {
+        foreach (['HTTPS', 'REDIRECT_HTTPS'] as $k) {
+            if (isset($env[$k]) && $env[$k] !== '' && $env[$k] !== false && strtolower((string)$env[$k]) !== 'off') {
+                return true;
+            }
+        }
+
+        $peer = isset($env['REMOTE_ADDR_REAL']) ? $env['REMOTE_ADDR_REAL'] : (isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null);
+
+        return isset($env['HTTP_X_FORWARDED_PROTO']) && strtolower(trim((string)$env['HTTP_X_FORWARDED_PROTO'])) === 'https' &&
+            $peer && self::ipInRanges((string)$peer, $trusted_proxies);
     }
 
     public function getListenerEvents()
@@ -897,8 +924,7 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
         }*/
 
         // init protocol type
-        $in_https = isset($this->env['HTTPS']) || isset($this->env['REDIRECT_HTTPS']) ||
-            (isset($this->env['HTTP_X_FORWARDED_PROTO']) && $this->env['HTTP_X_FORWARDED_PROTO'] == 'https');
+        $in_https = self::isHttpsEnv($this->env, $this->trusted_proxies);
 
         $proto = $this->env['SERVER_PROTOCOL'];
         $proto_expl = array_filter(explode('/', $proto));
