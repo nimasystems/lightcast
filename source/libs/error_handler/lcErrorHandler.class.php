@@ -134,6 +134,64 @@ class lcErrorHandler extends lcResidentObj implements iProvidesCapabilities, iEr
             ]));
     }
 
+    /** $_SERVER keys an exception e-mail shows; the rest (the .env values among them) are left out. */
+    const MAIL_SERVER_KEYS = ['REQUEST_METHOD', 'REQUEST_URI', 'QUERY_STRING', 'SCRIPT_NAME', 'PATH_INFO', 'SERVER_NAME',
+        'SERVER_PORT', 'HTTPS', 'HTTP_HOST', 'HTTP_USER_AGENT', 'HTTP_REFERER', 'HTTP_ACCEPT', 'HTTP_ACCEPT_LANGUAGE',
+        'HTTP_X_REQUESTED_WITH', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED_PROTO', 'REMOTE_ADDR', 'CONTENT_TYPE',
+        'CONTENT_LENGTH', 'REQUEST_TIME'];
+
+    /**
+     * The HTML body of an exception e-mail. Every value is HTML-escaped (messages and parameters carry
+     * user input); request parameters and the debug snapshot have secrets masked (lcLogRedactor); of
+     * $_SERVER only MAIL_SERVER_KEYS are shown, since it also holds every .env value.
+     *
+     * @param array $d
+     * @return string
+     */
+    public static function buildExceptionMailBody(array $d)
+    {
+        $h = function ($v) {
+            return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        };
+        $dump = function ($v) use ($h) {
+            return '<pre>' . $h(print_r($v, true)) . '</pre>';
+        };
+        $redact = function ($v) {
+            return is_array($v) ? lcLogRedactor::redactArray($v) : $v;
+        };
+
+        $server = null;
+
+        if (!empty($d['server']) && is_array($d['server'])) {
+            $server = array_intersect_key($d['server'], array_flip(self::MAIL_SERVER_KEYS));
+
+            foreach (['REQUEST_URI', 'QUERY_STRING', 'HTTP_REFERER'] as $k) {
+                if (isset($server[$k]) && is_string($server[$k])) {
+                    $server[$k] = lcLogRedactor::redactUrlish($server[$k]);
+                }
+            }
+        }
+
+        return
+            "<strong>Application:</strong> " . $h($d['application']) . "<br />\n" .
+            ($d['hostname'] !== null || $d['client_ip'] !== null ?
+                "<strong>Hostname:</strong> " . $h($d['hostname']) . "<br />\n" .
+                "<strong>Client IP:</strong> " . $h($d['client_ip']) . "<br />\n" : null) .
+            "<strong>Date/Time of Event:</strong> " . date('d.m.y H:i:s') . "<br />\n" .
+            "<strong>Exception:</strong> <cite>" . $h($d['type']) . "</cite> / Code: " . $h($d['code']) . " (" . $h($d['domain']) . "): " . "<br />\n" .
+            "<strong>Filename:</strong> " . $h($d['file']) . ' (' . $h($d['line']) . ')' . "<br />\n" .
+            "<strong>Message:</strong> " . $h($d['message']) . "<br />\n<br />\n" .
+            ($d['cause'] ? "<strong>Exception Cause:</strong>: " . $h($d['cause']) . "<br />\n" : null) .
+            ($d['trace'] ? "<strong>Stack trace:</strong> <br />\n<br />\n" . nl2br($h($d['trace'])) . "<br />\n<br />\n" : null) .
+            (!empty($d['get']) ? "<strong>GET:</strong> <br />\n<br />\n" . $dump($redact($d['get'])) . "<br />\n" : null) .
+            (!empty($d['post']) ? "<strong>POST:</strong> <br />\n<br />\n" . $dump($redact($d['post'])) . "<br />\n" : null) .
+            ($server ? "<strong>SERVER:</strong> <br />\n<br />\n" . $dump($server) . "<br />\n" : null) .
+            (!empty($d['request']) ? "<strong>REQUEST:</strong> <br />\n<br />\n" . $dump($redact($d['request'])) . "<br />\n" : null) .
+            (!empty($d['debug_snapshot']) ? "<strong>Debug Snapshot:</strong> <br />\n<br />\n" . $dump($redact($d['debug_snapshot'])) . "<br /><br />\n\n" : null) .
+            "----------------------------------------------------------------<br />\n" .
+            "This is an automatically sent e-mail. Please, do not reply.<br />\n<br />\n";
+    }
+
     public function emailException(Exception $exception)
     {
         if (!$exception) {
@@ -213,27 +271,24 @@ class lcErrorHandler extends lcResidentObj implements iProvidesCapabilities, iEr
             return;
         }
 
-        $message =
-            "<strong>Application:</strong> " . $application_name . "<br />\n" .
-            (
-            !$in_cli ?
-
-                "<strong>Hostname:</strong> " . $hostname . "<br />\n" .
-                "<strong>Client IP:</strong> " . $ipaddr . "<br />\n" : null) .
-
-            "<strong>Date/Time of Event:</strong> " . date('d.m.y H:i:s') . "<br />\n" .
-            "<strong>Exception:</strong> <cite>" . $type . "</cite> / Code: " . $exception_code . " (" . $exception_domain . "): " . "<br />\n" .
-            "<strong>Filename:</strong> " . $exception_file . ' (' . $exception_line . ')' . "<br />\n" .
-            "<strong>Message:</strong> " . $exception_message . "<br />\n<br />\n" .
-            ($exception_cause ? "<strong>Exception Cause:</strong>: " . gettype($exception_cause) . "<br />\n" : null) .
-            ($exception_trace_str ? "<strong>Stack trace:</strong> <br />\n<br />\n" . nl2br($exception_trace_str) . "<br />\n<br />\n" : null) .
-            (isset($_GET) && $_GET ? "<strong>GET:</strong> <br />\n<br />\n" . ee($_GET, true) . "<br />\n" : null) .
-            (isset($_POST) && $_POST ? "<strong>POST:</strong> <br />\n<br />\n" . ee($_POST, true) . "<br />\n" : null) .
-            (isset($_SERVER) && $_SERVER ? "<strong>SERVER:</strong> <br />\n<br />\n" . ee($_SERVER, true) . "<br />\n" : null) .
-            (isset($_REQUEST) && $_REQUEST ? "<strong>REQUEST:</strong> <br />\n<br />\n" . ee($_REQUEST, true) . "<br />\n" : null) .
-            ($debug_snapshot ? "<strong>Debug Snapshot:</string> <br />\n<br />\n" . ee($debug_snapshot, true) . "<br /><br />\n\n" : null) .
-            "----------------------------------------------------------------<br />\n" .
-            "This is an automatically sent e-mail. Please, do not reply.<br />\n<br />\n";
+        $message = self::buildExceptionMailBody([
+            'application' => $application_name,
+            'hostname' => !$in_cli ? $hostname : null,
+            'client_ip' => !$in_cli ? $ipaddr : null,
+            'type' => $type,
+            'code' => $exception_code,
+            'domain' => $exception_domain,
+            'file' => $exception_file,
+            'line' => $exception_line,
+            'message' => $exception_message,
+            'cause' => $exception_cause ? gettype($exception_cause) : null,
+            'trace' => $exception_trace_str,
+            'get' => isset($_GET) ? $_GET : null,
+            'post' => isset($_POST) ? $_POST : null,
+            'server' => isset($_SERVER) ? $_SERVER : null,
+            'request' => isset($_REQUEST) ? $_REQUEST : null,
+            'debug_snapshot' => $debug_snapshot,
+        ]);
 
         try {
             // send it using ordinary email if mailer is not available
@@ -370,10 +425,33 @@ class lcErrorHandler extends lcResidentObj implements iProvidesCapabilities, iEr
         return $htmldoc;
     }
 
+    /** Shown instead of the message of an exception that is not meant for the client. */
+    const GENERIC_CLIENT_MESSAGE = 'System Error';
+
+    /**
+     * The message of an exception as it may be shown to a client: when debugging, or for an lcException
+     * (thrown on purpose, usually with a message for the user), the message itself; otherwise (PDO and
+     * Propel errors with SQL, PHP errors with paths) a generic text.
+     *
+     * @param Throwable|Exception $exception
+     * @param bool|null $is_debugging defaults to DO_DEBUG
+     * @return string
+     */
+    public static function getClientMessage($exception, $is_debugging = null)
+    {
+        $is_debugging = $is_debugging !== null ? (bool)$is_debugging : (defined('DO_DEBUG') && DO_DEBUG);
+
+        if ($is_debugging || $exception instanceof lcException) {
+            return (string)$exception->getMessage();
+        }
+
+        return self::GENERIC_CLIENT_MESSAGE;
+    }
+
     private function getExceptionOverridenMessage(Exception $exception, $content_type = 'text/html'): string
     {
         $is_debugging = $this->is_debugging;
-        $message = $exception->getMessage();
+        $message = self::getClientMessage($exception, $is_debugging);
 
         // if overriden - append file / code
         if ($is_debugging) {

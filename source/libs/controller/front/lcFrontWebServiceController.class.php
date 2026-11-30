@@ -131,8 +131,8 @@ class lcFrontWebServiceController extends lcFrontWebController
 
         $validation_failures = ($e instanceof lcValidationException) ? $e->getValidationFailures() : null;
 
-        // TODO: Hide system related messages
-        $internal_message = $e->getMessage();
+        // system errors (SQL, PHP) are not shown to the client outside debug mode
+        $internal_message = lcErrorHandler::getClientMessage($e);
 
         $err_ar = ['domain' => $exception_domain, 'code' => $error_code, 'message' => $internal_message];
 
