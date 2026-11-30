@@ -499,25 +499,27 @@ class lcStrings
         return $cleaned;
     }
 
+    /**
+     * A random string from a CSPRNG (random_int()); the same alphabets as before. It used mt_rand()
+     * after mt_srand(microtime()), which is predictable and reseeded mt_rand() for the whole process.
+     *
+     * @param int $length
+     * @param bool $readable without easily confused characters
+     * @return string
+     */
     public static function randomString($length, $readable = false)
     {
-        mt_srand((double)microtime() * 1000000);
-
-        $string = '';
-
         if ($readable) {
             $possible_charactors = "abcdefghmnprstuvwz23457ABCDEFGHMNPRSTUVWYZ";
         } else {
             $possible_charactors = "abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         }
 
+        $max = strlen($possible_charactors) - 1;
+        $string = '';
 
-        for ($i = 0; $i < $length; $i++) {
-            if ($readable) {
-                $string .= substr($possible_charactors, mt_rand(0, 41), 1);
-            } else {
-                $string .= substr($possible_charactors, mt_rand(0, 61), 1);
-            }
+        for ($i = 0; $i < (int)$length; $i++) {
+            $string .= $possible_charactors[random_int(0, $max)];
         }
 
         return $string;
