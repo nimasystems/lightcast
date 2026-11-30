@@ -538,7 +538,13 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
         }
 
         // fix specific handling of htaccess php redirection which for whatever reason does not work on some servers
-        if (isset($_SERVER['argv']) && $_SERVER['argv']) {
+        // (rewrites to index.php?/path). Opt-in (LC_QUERY_STRING_PATH=1 in the server environment): with
+        // register_argc_argv on, any client could send GET /?/admin/... and have it routed as /admin/...,
+        // past web server rules that only see the real path.
+        $query_string_path = (isset($_SERVER['LC_QUERY_STRING_PATH']) && $_SERVER['LC_QUERY_STRING_PATH']) ||
+            getenv('LC_QUERY_STRING_PATH');
+
+        if ($query_string_path && isset($_SERVER['argv']) && $_SERVER['argv']) {
             $p1 = $_SERVER['argv'][0];
             $server_qstr = isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : null;
 
