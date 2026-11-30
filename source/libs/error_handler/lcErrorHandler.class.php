@@ -175,7 +175,7 @@ class lcErrorHandler extends lcResidentObj implements iProvidesCapabilities, iEr
         if (!empty($d['server']) && is_array($d['server'])) {
             $server = array_intersect_key($d['server'], array_flip(self::MAIL_SERVER_KEYS));
 
-            foreach (['REQUEST_URI', 'QUERY_STRING', 'HTTP_REFERER'] as $k) {
+            foreach (['REQUEST_URI', 'QUERY_STRING', 'HTTP_REFERER', 'PATH_INFO', 'SCRIPT_NAME'] as $k) {
                 if (isset($server[$k]) && is_string($server[$k])) {
                     $server[$k] = lcLogRedactor::redactUrlish($server[$k]);
                 }
@@ -448,10 +448,18 @@ class lcErrorHandler extends lcResidentObj implements iProvidesCapabilities, iEr
     /** Shown instead of the message of an exception that is not meant for the client. */
     const GENERIC_CLIENT_MESSAGE = 'System Error';
 
+    /** lcException classes that carry system details (SQL, paths, configuration, wrapped PHP errors). */
+    const SYSTEM_EXCEPTION_CLASSES = ['lcSystemException', 'lcPHPException', 'lcDatabaseException', 'lcDatabaseSchemaException',
+        'lcIOException', 'lcConfigException', 'lcViewRenderException', 'lcRenderException', 'lcPackageMissingException',
+        'lcSystemRequirementException', 'lcRequirementException', 'lcStorageException', 'lcLoggingException',
+        'lcLockingException', 'lcMailException', 'lcParsingException', 'lcAssertException', 'lcPluginException',
+        'lcComponentException', 'lcTaskException'];
+
     /**
-     * The message of an exception as it may be shown to a client: when debugging, or for an lcException
-     * (thrown on purpose, usually with a message for the user), the message itself; otherwise (PDO and
-     * Propel errors with SQL, PHP errors with paths) a generic text.
+     * The message of an exception as it may be shown to a client. When debugging: the message. Otherwise
+     * only an lcException that is not a system one (SYSTEM_EXCEPTION_CLASSES) shows its message; one that
+     * wraps another exception is judged by the wrapped one (and shows its message when that is safe).
+     * PDO/Propel and PHP errors, which carry SQL and paths, get a generic text.
      *
      * @param Throwable|Exception $exception
      * @param bool|null $is_debugging defaults to DO_DEBUG
@@ -461,11 +469,27 @@ class lcErrorHandler extends lcResidentObj implements iProvidesCapabilities, iEr
     {
         $is_debugging = $is_debugging !== null ? (bool)$is_debugging : (defined('DO_DEBUG') && DO_DEBUG);
 
-        if ($is_debugging || $exception instanceof lcException) {
+        if ($is_debugging) {
             return (string)$exception->getMessage();
         }
 
-        return self::GENERIC_CLIENT_MESSAGE;
+        $previous = $exception->getPrevious();
+
+        if ($previous) {
+            return self::getClientMessage($previous, false);
+        }
+
+        if (!$exception instanceof lcException) {
+            return self::GENERIC_CLIENT_MESSAGE;
+        }
+
+        foreach (self::SYSTEM_EXCEPTION_CLASSES as $class) {
+            if ($exception instanceof $class) {
+                return self::GENERIC_CLIENT_MESSAGE;
+            }
+        }
+
+        return (string)$exception->getMessage();
     }
 
     private function getExceptionOverridenMessage($exception, $content_type = 'text/html'): string
