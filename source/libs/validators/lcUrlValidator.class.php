@@ -25,8 +25,9 @@ class lcUrlValidator extends lcValidator
 {
     public function validate($data)
     {
-        return
-            preg_match("/(((ht|f)tps*:\/\/)*)((([a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,6}))|(([0-9]{1,6}\.){4}([0-9]{1,6})))((\/|\?)[a-z0-9~#%&'_\+=:\?\.-]*)*)$/",
+        // anchored at both ends: unanchored at the start, "javascript:alert(1)//example.com" passed
+        return is_string($data) &&
+            preg_match("/^(((ht|f)tps*:\/\/)*)((([a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,6}))|(([0-9]{1,6}\.){4}([0-9]{1,6})))((\/|\?)[a-z0-9~#%&'_\+=:\?\.-]*)*)$/D",
                 $data);
     }
 }
