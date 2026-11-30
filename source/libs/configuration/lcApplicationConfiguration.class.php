@@ -186,6 +186,30 @@ abstract class lcApplicationConfiguration extends lcConfiguration implements iSu
         $this->project_configuration->executeAfterDataLoaded();
     }
 
+    /**
+     * Whether APP_ENV is set in the real environment, or in the .env or .env.local file (before Dotenv
+     * fills in its default).
+     *
+     * @param string $env_filename the .env path
+     * @return bool
+     */
+    public static function isAppEnvSet($env_filename)
+    {
+        if (isset($_SERVER['APP_ENV']) || isset($_ENV['APP_ENV']) || getenv('APP_ENV') !== false) {
+            return true;
+        }
+
+        foreach ([$env_filename, $env_filename . '.local'] as $file) {
+            $content = is_file($file) && is_readable($file) ? (string)@file_get_contents($file) : '';
+
+            if ($content !== '' && preg_match('/^[ \t]*(?:export[ \t]+)?APP_ENV[ \t]*=/m', $content)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function initializeEnvironment()
     {
         // protect against older app versions which still use the boot_config file
@@ -213,6 +237,8 @@ abstract class lcApplicationConfiguration extends lcConfiguration implements iSu
             $_SERVER += $env;
             $_ENV += $env;
         } else {
+            $app_env_is_set = self::isAppEnvSet($env_filename);
+
             // load all the .env files
             $dotenv = new Dotenv();
             // loads .env, .env.local, and .env.$APP_ENV.local or .env.$APP_ENV
@@ -230,6 +256,15 @@ abstract class lcApplicationConfiguration extends lcConfiguration implements iSu
         $env = $_ENV['APP_ENV'] ?? lcEnvConfigHandler::ENV_PROD;
         $is_debugging = $env == lcEnvConfigHandler::ENV_DEV || (isset($_ENV[lcProjectConfiguration::ENV_APP_DEBUG]) &&
                 $_ENV[lcProjectConfiguration::ENV_APP_DEBUG]);
+
+        // APP_ENV set nowhere: Dotenv falls back to 'dev', which turned debug output (traces, messages) on in
+        // production. Debug needs an explicit APP_ENV=dev (or APP_DEBUG) now; the dev config is still used.
+        if (isset($app_env_is_set) && !$app_env_is_set && $env == lcEnvConfigHandler::ENV_DEV &&
+            empty($_ENV[lcProjectConfiguration::ENV_APP_DEBUG])) {
+            $is_debugging = false;
+            error_log('Lightcast: APP_ENV is not set (environment, .env or .env.local); running without debug. ' .
+                'Set APP_ENV=prod for production, or APP_ENV=dev for debug output.');
+        }
 
         if (!defined('DO_DEBUG')) {
             define('DO_DEBUG', $is_debugging);
