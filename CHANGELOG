@@ -17,6 +17,7 @@ Security:
 - CONTROLLER: an action filter's denial is final: a later filter with no opinion no longer turns it into an allow, and an allow no longer skips later filters.
 - ERRORS: outside debug mode, clients (XHR/JSON, text, XML, JS, CSS error output, web service errors) see the message of a user-facing lcException only; system errors (PDO/Propel, PHP, database, IO, configuration exceptions, or an exception wrapping one) show "System Error" (lcErrorHandler::getClientMessage()).
 - ERRORS: exception e-mails mask secrets in request parameters and the debug snapshot (lcLogRedactor), show only request-related $_SERVER keys (no .env values), and HTML-escape every value.
+- CONFIG: APP_DEBUG is parsed as a boolean: APP_DEBUG="false" (or 0, off, no, empty) no longer turns debug output on (any non-empty value did).
 - CONFIG: DO_DEBUG needs an explicit APP_ENV (environment, .env or .env.local) or APP_DEBUG: with APP_ENV set nowhere, Dotenv's 'dev' default turned debug on. A warning is logged; the dev configuration is still used.
 - REQUEST: the index.php?/path rewrite of REQUEST_URI from argv is opt-in (LC_QUERY_STRING_PATH=1): with register_argc_argv on, GET /?/admin/... was routed as /admin/..., past web server path rules.
 - REQUEST: X-Forwarded-Proto counts only from trusted proxies; HTTPS=off is plain HTTP (lcWebRequest::isHttpsEnv()).
