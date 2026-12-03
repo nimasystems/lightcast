@@ -87,7 +87,11 @@ class lcFrontWebServiceController extends lcFrontWebController
 
         $response->clear();
 
-        if ($cfg['settings.exception_http_header.enabled']) {
+        $send_http_error_code = (bool)$cfg['settings.send_http_error_code'];
+
+        // a raw status line ("HTTP/1.0 500 ..."): it goes out after the response's own status line and would
+        // replace the status set below, so it is only for when none is set
+        if (!$send_http_error_code && $cfg['settings.exception_http_header.enabled']) {
             $err_header = $cfg['settings.exception_http_header.header'];
 
             if ($err_header) {
@@ -112,8 +116,6 @@ class lcFrontWebServiceController extends lcFrontWebController
         }
 
         // http errors
-        $send_http_error_code = (bool)$this->configuration['settings.send_http_error_code'];
-
         if ($send_http_error_code) {
             $http_error_code = $custom_http_error_code ? $custom_http_error_code : self::DEFAULT_HTTP_ERROR_CODE;
 
