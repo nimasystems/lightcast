@@ -1,6 +1,6 @@
 LIGHTCAST CHANGELOG:
 
-1.5.33 /unreleased/
+1.5.33 /2026-12-03/
 
 Security:
 - RESPONSE (F002, ASVS V4.1.1): `; charset=` on every text-based Content-Type (text/*, XML, JavaScript, +xml, JSON); an explicit charset is not duplicated.
