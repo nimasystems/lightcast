@@ -252,7 +252,7 @@ class lcFrontWebServiceController extends lcFrontWebController
         $this->response->header(self::XLC_APILEVEL_HEADER_NAME, $this->configuration->getApiLevel());
     }
 
-    protected function prepareDispatchParams(lcRequest $request)
+    protected function prepareDispatchParams(lcRequest $request): array
     {
         $params = [];
 

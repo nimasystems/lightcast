@@ -55,12 +55,12 @@ abstract class lcPackageDatabaseMigrationSchema extends lcSysObj implements iDat
      * @param int $to_version
      * @return bool
      */
-    public function migrateUp(lcPropelConnection $db, int $from_version, int $to_version)
+    public function migrateUp(lcPropelConnection $db, int $from_version, int $to_version): bool
     {
         $method_name = 'migrateUp_' . $to_version;
 
         if (method_exists($this, $method_name)) {
-            return $this->$method_name($db);
+            return (bool)$this->$method_name($db);
         }
 
         return false;
@@ -72,12 +72,12 @@ abstract class lcPackageDatabaseMigrationSchema extends lcSysObj implements iDat
      * @param int $to_version
      * @return bool
      */
-    public function migrateDown(lcPropelConnection $db, int $from_version, int $to_version)
+    public function migrateDown(lcPropelConnection $db, int $from_version, int $to_version): bool
     {
         $method_name = 'migrateDown_' . $to_version;
 
         if (method_exists($this, $method_name)) {
-            return $this->$method_name($db);
+            return (bool)$this->$method_name($db);
         }
 
         return false;
@@ -87,7 +87,7 @@ abstract class lcPackageDatabaseMigrationSchema extends lcSysObj implements iDat
      * @param lcPropelConnection $db
      * @return bool
      */
-    public function schemaInstall(lcPropelConnection $db)
+    public function schemaInstall(lcPropelConnection $db): bool
     {
         // to be inherited by children
         return false;
@@ -97,7 +97,7 @@ abstract class lcPackageDatabaseMigrationSchema extends lcSysObj implements iDat
      * @param lcPropelConnection $db
      * @return bool
      */
-    public function schemaUninstall(lcPropelConnection $db)
+    public function schemaUninstall(lcPropelConnection $db): bool
     {
         // to be inherited by children
         return false;
@@ -107,7 +107,7 @@ abstract class lcPackageDatabaseMigrationSchema extends lcSysObj implements iDat
      * @param lcPropelConnection $db
      * @return bool
      */
-    public function dataInstall(lcPropelConnection $db)
+    public function dataInstall(lcPropelConnection $db): bool
     {
         // to be inherited by children
         return false;
@@ -117,7 +117,7 @@ abstract class lcPackageDatabaseMigrationSchema extends lcSysObj implements iDat
      * @param lcPropelConnection $db
      * @return bool
      */
-    public function dataUninstall(lcPropelConnection $db)
+    public function dataUninstall(lcPropelConnection $db): bool
     {
         // to be inherited by children
         return false;
@@ -153,7 +153,7 @@ abstract class lcPackageDatabaseMigrationSchema extends lcSysObj implements iDat
     /**
      * @return string
      */
-    public function getSchemaIdentifier()
+    public function getSchemaIdentifier(): string
     {
         return $this->plugin_configuration->getName() . '_' . $this->plugin_configuration->getIdentifier();
     }
