@@ -336,8 +336,12 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
             return null;
         }
 
-        return (isset($parts['path']) && $parts['path'] !== '' ? $parts['path'] : '/') .
+        $path = (isset($parts['path']) && $parts['path'] !== '' ? $parts['path'] : '/') .
             (isset($parts['query']) ? '?' . $parts['query'] : '');
+
+        // the reduced path gets the same check as a plain one: https://host//evil.example has a
+        // protocol-relative path
+        return self::toSameSitePath($path, $host);
     }
 
     public function getRealRemoteAddr($first = true)
