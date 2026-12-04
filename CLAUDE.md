@@ -10,7 +10,7 @@ security fixes. No new features unless asked.
 
 | Line | Branch | Latest tag | Host project layout |
 |------|--------|------------|---------------------|
-| 1.5.x | `master` (this checkout) | `1.5.33` | `addons/plugins/snake_name/plugin.php`, `applications/` |
+| 1.5.x | `master` (this checkout) | `1.5.34` | `addons/plugins/snake_name/plugin.php`, `applications/` |
 | 2.x | `origin/2.0` | `2.0.0` (on `security/audit-2026-11`, not on `2.0`) | PSR-4 `src/Plugins/PascalName`, `src/Applications/` |
 
 Both lines are maintained. A host project's layout decides its line; projects don't move between them.
