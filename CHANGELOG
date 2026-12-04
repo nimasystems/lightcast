@@ -2,6 +2,9 @@ LIGHTCAST CHANGELOG:
 
 1.5.34 /unreleased/
 
+Security:
+- REQUEST: request.trusted_proxies defaults to loopback only (was loopback and private networks). A proxy or load balancer on a private network must now be listed in request.trusted_proxies, otherwise its X-Forwarded-For and X-Forwarded-Proto are ignored (the client is the connecting address, https only from HTTPS). Behind a web server that resolves both itself, set it to false.
+
 Docs:
 - REQUEST: request.trusted_proxies: false trusts no proxy (an empty YAML list is dropped by the configuration loader, so the default applies). Use false behind a web server that resolves the client address and https itself.
 
