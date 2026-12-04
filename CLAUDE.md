@@ -60,7 +60,8 @@ Both lines are maintained. A host project's layout decides its line; projects do
 - Config: `env(NAME)` in YAML is resolved after parsing (`lcYamlFileParser::resolveEnvVars()`); an unset
   variable is null, not the literal `env(NAME)`.
 - Client IP: `getRemoteAddr()` is the client behind trusted proxies only (`request.trusted_proxies`,
-  default loopback and private networks). Never read `X-Forwarded-For` or `Client-IP` directly.
+  default loopback and private networks; `false` trusts none, an empty YAML list is dropped by the configuration
+  loader). Never read `X-Forwarded-For` or `Client-IP` directly.
 - Sessions: `storage.cookie_secure|cookie_httponly|cookie_samesite|use_strict_mode` and
   `user.regenerate_session_id` (off by default; see DEV.md "Session security" before turning it on).
 - `renderRaw()` defaults to `text/html`: pass the content type for anything that isn't HTML.
