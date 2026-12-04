@@ -1246,7 +1246,7 @@ php.ini applies otherwise:
 
 ```yaml
 storage:
-  cookie_secure: true        # session cookie only over HTTPS
+  cookie_secure: true        # session cookie only over HTTPS (auto: Secure when the request came over HTTPS)
   cookie_httponly: true      # not readable from JavaScript
   cookie_samesite: Lax       # Lax, Strict or None
   use_strict_mode: true      # refuse session ids the server did not issue
