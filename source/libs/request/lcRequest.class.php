@@ -110,11 +110,13 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
     }
 
     /**
-     * Proxies trusted to set X-Forwarded-For when request.trusted_proxies is not configured:
-     * loopback and private networks (a reverse proxy or load balancer on the same host or network).
+     * Proxies trusted to set X-Forwarded-For and X-Forwarded-Proto when request.trusted_proxies is not configured:
+     * loopback only (a reverse proxy on the same host). A proxy or load balancer on a private network must be
+     * listed in request.trusted_proxies: trusting whole private networks by default let any machine on them, or
+     * anything a web server hands over with a private address, choose the client address and the scheme.
      */
     const DEFAULT_TRUSTED_PROXIES = [
-        '127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '::1/128', 'fc00::/7',
+        '127.0.0.0/8', '::1/128',
     ];
 
     protected $trusted_proxies = self::DEFAULT_TRUSTED_PROXIES;

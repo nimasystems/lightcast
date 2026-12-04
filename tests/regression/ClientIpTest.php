@@ -6,7 +6,17 @@
  * anyone), and getRealRemoteAddr() trusted Client-IP and the leftmost X-Forwarded-For entry.
  */
 
-$trusted = lcRequest::DEFAULT_TRUSTED_PROXIES;
+// a configured list (request.trusted_proxies) with a proxy on the private network
+$trusted = ['127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '::1/128', 'fc00::/7'];
+
+// the default trusts loopback only: a peer on a private network cannot set the client address unless configured
+$default = lcRequest::DEFAULT_TRUSTED_PROXIES;
+lc_assert_same('default: a private peer sending X-Forwarded-For is not believed', '10.0.0.5',
+    lcRequest::resolveClientIp('10.0.0.5', '6.6.6.6', $default));
+lc_assert_same('default: a proxy on loopback is', '198.51.100.20',
+    lcRequest::resolveClientIp('127.0.0.1', '198.51.100.20', $default));
+lc_assert_same('default: IPv6 loopback too', '198.51.100.20', lcRequest::resolveClientIp('::1', '198.51.100.20', $default));
+lc_assert_true('default: no private range', !lcRequest::ipInRanges('192.168.1.1', $default) && !lcRequest::ipInRanges('172.18.0.2', $default));
 
 lc_assert_same('no proxy: the peer', '203.0.113.7', lcRequest::resolveClientIp('203.0.113.7', null, $trusted));
 lc_assert_same('untrusted peer sending X-Forwarded-For: header ignored', '203.0.113.7',
