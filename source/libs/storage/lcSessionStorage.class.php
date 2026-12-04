@@ -86,10 +86,11 @@ class lcSessionStorage extends lcStorage implements iDebuggable
         $use_only_cookies = isset($configuration['storage.use_only_cookies']) ? (bool)$configuration['storage.use_only_cookies'] : true;
         ini_set('session.use_only_cookies', $use_only_cookies);
 
-        // session cookie flags and strict mode; each is set only when configured (php.ini applies otherwise)
+        // session cookie flags and strict mode; each is set only when configured (php.ini applies otherwise);
+        // storage.cookie_secure: auto = secure exactly when the request came over https
         foreach (['cookie_secure', 'cookie_httponly', 'use_strict_mode'] as $flag) {
             if (isset($configuration['storage.' . $flag])) {
-                ini_set('session.' . $flag, $configuration['storage.' . $flag] ? '1' : '0');
+                ini_set('session.' . $flag, self::sessionFlagValue($flag, $configuration['storage.' . $flag], $_SERVER));
             }
         }
 
@@ -133,6 +134,25 @@ class lcSessionStorage extends lcStorage implements iDebuggable
         ini_set('session.cookie_lifetime', 0);
 
         parent::initialize();
+    }
+
+    /**
+     * The php.ini value ('1' / '0') of a session flag from its storage.* setting. For cookie_secure, 'auto' is
+     * secure exactly when the web server says the request came over https (HTTPS / REDIRECT_HTTPS, as
+     * lcWebRequest::isHttpsEnv() with no trusted proxy: X-Forwarded-Proto is not believed here).
+     *
+     * @param string $flag cookie_secure, cookie_httponly or use_strict_mode
+     * @param mixed $value the configured value
+     * @param array $server the request environment ($_SERVER)
+     * @return string
+     */
+    public static function sessionFlagValue($flag, $value, array $server)
+    {
+        if ($flag === 'cookie_secure' && is_string($value) && strtolower(trim($value)) === 'auto') {
+            return lcWebRequest::isHttpsEnv($server, []) ? '1' : '0';
+        }
+
+        return $value ? '1' : '0';
     }
 
     public function shutdown()
