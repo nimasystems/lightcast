@@ -711,8 +711,10 @@ when the connecting peer is a trusted proxy. The chain is then walked from the r
 proxies, so a client can't fake its address by sending the header itself. `Client-IP` is never used. The
 connecting peer itself is in `$request->env('REMOTE_ADDR_REAL')`.
 
-Trusted proxies default to loopback and private networks. Set them explicitly in `settings.yml` (an empty
-list trusts none):
+Trusted proxies default to loopback only (`127.0.0.0/8`, `::1/128`). A proxy or load balancer on a private
+network must be listed, or its `X-Forwarded-For` / `X-Forwarded-Proto` are ignored. Behind a web server that
+resolves the client address and https itself (nginx realip plus `fastcgi_param HTTPS`), set `false`: no proxy
+is trusted. An empty YAML list is dropped by the configuration loader, so the default would apply; use `false`.
 
 ```yaml
 request:
@@ -1265,7 +1267,8 @@ php.ini applies otherwise:
 
 ```yaml
 storage:
-  cookie_secure: true        # session cookie only over HTTPS
+  cookie_secure: true        # session cookie only over HTTPS; auto = Secure exactly when the request came over
+                             # https (HTTPS / REDIRECT_HTTPS from the web server, X-Forwarded-Proto not believed)
   cookie_httponly: true      # not readable from JavaScript
   cookie_samesite: Lax       # Lax, Strict or None
   use_strict_mode: true      # refuse session ids the server did not issue

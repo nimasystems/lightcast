@@ -3,8 +3,10 @@ LIGHTCAST CHANGELOG:
 2.0.1 /unreleased/
 
 Security:
+- REQUEST: request.trusted_proxies defaults to loopback only (was loopback and private networks). A proxy or load balancer on a private network must now be listed in request.trusted_proxies, otherwise its X-Forwarded-For and X-Forwarded-Proto are ignored (the client is the connecting address, https only from HTTPS). Behind a web server that resolves both itself, set it to false.
+- REQUEST: lcWebRequest::toSameSitePath() reduces a client-supplied redirect target to a same-site path (open redirect guard).
 - CONFIG: env(NAME) placeholders are resolved after parsing the YAML. Values with YAML syntax no longer corrupt the file; an unset variable is null instead of the truthy literal "env(NAME)".
-- REQUEST: the client IP comes from X-Forwarded-For only through trusted proxies (request.trusted_proxies; default loopback and private networks), walked from the right, always one address. Client-IP and PC-Remote-Addr are no longer read. REMOTE_ADDR_REAL is the connecting peer.
+- REQUEST: the client IP comes from X-Forwarded-For only through trusted proxies (request.trusted_proxies; default loopback only, see above), walked from the right, always one address. Client-IP and PC-Remote-Addr are no longer read. REMOTE_ADDR_REAL is the connecting peer.
 - LOGGER: the per-request dump is redacted (new lcLogRedactor): passwords and other sensitive keys, cookie values, Authorization and other sensitive headers, link tokens and JWTs are masked; CR/LF escaped. logger.redact_request_header: false restores the raw dump.
 - STORAGE: lcStorage::regenerateId() and lcSessionStorage implementation (keeps the data, sends storage.session_id_changed); user.regenerate_session_id rotates on login and logout (off by default). storage.cookie_secure, cookie_httponly, cookie_samesite and use_strict_mode.
 - VIEW: values substituted into a template are no longer parsed as template code again (repeat blocks, subnodes): stored text such as `{$x:config}`, `{$x:env}` or `<!-- FRAGMENT /etc/passwd -->` is output as text. PARTIAL and FRAGMENT directives are taken from the template itself only, not from rendered output.
@@ -20,6 +22,8 @@ Security:
 - VALIDATORS: lcUrlValidator is anchored at both ends ("javascript:...//example.com" passed).
 
 Fixes:
+- WEB SERVICE: with settings.send_http_error_code on, errors answer with the exception's own HTTP status (401, 403, 404, ...). settings.exception_http_header, a raw status line sent after it, replaced every one with its 500; it is now used only when send_http_error_code is off. Clients that relied on 500 for every error see the real status.
+- CONTROLLER/PLUGINS: lcFrontWebServiceController and lcPackageDatabaseMigrationSchema load on PHP 7.4 again: their return types differed from lcFrontWebController / iDatabaseMigrationSchema, a fatal "must be compatible" on the first web service request or package migration.
 - RESPONSE: downloads no longer call ob_flush() without an output buffer (from 1.5.30).
 - RESPONSE: custom head/body code, end-of-body scripts, meta tags and body attributes are inserted literally ($1, \1 and \\ were read as back-references). Code that pre-escaped them must stop.
 - CONTROLLER: request-argument detection no longer crashes on a built-in first parameter (int $id) and accepts any subclass of lcWebRequest.
@@ -31,6 +35,12 @@ Fixes:
 Other:
 - tests/run.php runs the plain-PHP regression checks under tests/ (run on PHP 7.4).
 - Docs and examples use generic project names.
+
+Features:
+- STORAGE: storage.cookie_secure: auto makes the session cookie Secure exactly when the request came over https (HTTPS / REDIRECT_HTTPS from the web server; X-Forwarded-Proto is not believed). One setting for https sites and plain-http development.
+
+Docs:
+- REQUEST: request.trusted_proxies: false trusts no proxy (an empty YAML list is dropped by the configuration loader, so the default applies). Use false behind a web server that resolves the client address and https itself.
 
 2.0.0 /2026-11-19 - security hardening (security audit 2026-08-14)/
 

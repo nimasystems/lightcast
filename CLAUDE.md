@@ -139,7 +139,7 @@ Located in `source/packages/`:
   class map); `tests/regression/FrameworkClassMapTest.php` fails when one is missing.
 - `env(NAME)` in YAML is resolved after parsing; an unset variable is null, not the literal text.
 - Client IP: `getRemoteAddr()` honours `X-Forwarded-For` only through `request.trusted_proxies` (default
-  loopback and private networks). The per-request log dump is redacted (`lcLogRedactor`).
+  loopback only; `false` trusts none). The per-request log dump is redacted (`lcLogRedactor`).
 - Session rotation: `lcStorage::regenerateId()`; `user.regenerate_session_id` rotates on login and logout
   (off by default; the storage in use must keep its data across `regenerateId()`).
 - Custom head/body code is inserted literally: don't pre-escape `\` or `$` in it.
