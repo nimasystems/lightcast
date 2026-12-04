@@ -300,6 +300,46 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
             $this->prefix;
     }
 
+    /**
+     * A redirect target from the client reduced to a same-site path, or null.
+     *
+     * Accepts a path starting with a single "/" (not "//" or "/\\", which browsers treat as another host),
+     * or an absolute http(s) URL whose host is $host (returned as its path and query). Anything else
+     * (other hosts, javascript:, data:, relative paths) is refused: an open redirect after login sends a
+     * freshly signed-in user to a look-alike page.
+     *
+     * @param mixed $url
+     * @param string $host The request host.
+     * @return string|null
+     */
+    public static function toSameSitePath($url, $host)
+    {
+        if (!is_string($url)) {
+            return null;
+        }
+
+        $url = trim($url);
+
+        if ($url === '' || preg_match('/[\x00-\x1f\x7f]/', $url)) {
+            return null;
+        }
+
+        if ($url[0] === '/') {
+            return (strlen($url) > 1 && ($url[1] === '/' || $url[1] === '\\')) ? null : $url;
+        }
+
+        $parts = parse_url($url);
+        $host = preg_replace('/:\d+$/', '', (string)$host); // HTTP_HOST may carry a port
+
+        if (!$parts || !isset($parts['scheme'], $parts['host']) || !in_array(strtolower($parts['scheme']), ['http', 'https'], true) ||
+            strcasecmp($parts['host'], (string)$host) !== 0 || isset($parts['user'])) {
+            return null;
+        }
+
+        return (isset($parts['path']) && $parts['path'] !== '' ? $parts['path'] : '/') .
+            (isset($parts['query']) ? '?' . $parts['query'] : '');
+    }
+
     public function getRealRemoteAddr($first = true)
     {
         if ($this->real_remote_addr) {
