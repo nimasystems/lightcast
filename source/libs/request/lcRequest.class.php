@@ -96,8 +96,10 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
 
         $this->call_style = $this->configuration['controller.call_style'];
 
-        // request.trusted_proxies: the proxies allowed to set X-Forwarded-For (IPs or CIDR ranges;
-        // an empty list trusts none). When not set, DEFAULT_TRUSTED_PROXIES applies.
+        // request.trusted_proxies: the proxies allowed to set X-Forwarded-For and X-Forwarded-Proto (IPs or CIDR
+        // ranges). false trusts none: use it when the web server resolves the client address and https itself (nginx
+        // realip, HTTPS passed to PHP). An empty YAML list does not work for that: the configuration loader drops it
+        // and the setting reads as not set. When not set, DEFAULT_TRUSTED_PROXIES applies.
         $trusted = $this->configuration['request.trusted_proxies'];
 
         if ($trusted !== null) {
