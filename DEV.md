@@ -558,6 +558,13 @@ all:
           action: index
 ```
 
+### The routed path
+
+The router sees the path the way nginx does: decoded once (PATH_INFO from the web server is already
+decoded), dot segments resolved and repeated slashes merged (`lcWebRequest::normalizePath()`), so
+`/admin/x/../../index.php` is `/index.php` for both. Route patterns still match case-insensitively and as a
+prefix: don't rely on web server location rules for access control inside an application.
+
 ### Accessing route parameters
 
 ```php
@@ -616,14 +623,49 @@ when the connecting peer is a trusted proxy. The chain is then walked from the r
 proxies, so a client can't fake its address by sending the header itself. `Client-IP` is never used. The
 connecting peer itself is in `$request->env('REMOTE_ADDR_REAL')`.
 
-Trusted proxies default to loopback and private networks. Set them explicitly in `settings.yml` (an empty
-list trusts none):
+Trusted proxies default to loopback only. List a proxy on a private network explicitly in `project.yml`;
+`false` trusts none (an empty YAML list is dropped by the configuration loader):
 
 ```yaml
 request:
   trusted_proxies:
     - 10.0.0.0/8
     - 173.245.48.0/20   # e.g. a CDN's published ranges
+```
+
+#### Allowed hosts
+
+The `Host` header comes from the client and ends up in absolute URLs (`getBaseUrl()`, links in e-mails,
+redirects). `request.allowed_hosts` lists the hosts the site answers to; a request with any other `Host` is
+served as the first listed host (a warning is logged), so health checks by IP keep working. `.example.com`
+matches the domain and every subdomain. Unset: the `Host` header is used as sent.
+
+```yaml
+request:
+  allowed_hosts:
+    - www.example.com
+    - .example.com
+```
+
+#### Cross-site requests (CSRF)
+
+`security.csrf.check` (`lcCsrfGuard`, checked by the front controller after routing; unset = off):
+
+- `origin`: a POST, PUT, PATCH or DELETE that the browser marks as coming from another site is refused with
+  403: `Sec-Fetch-Site: cross-site`, or an `Origin` (else `Referer`) whose host is neither the request host nor
+  in `request.allowed_hosts`. Requests without these headers (servers: payment notifications, webhooks) and
+  XHR pass. No form changes are needed.
+- `token`: as `origin`, and every other unsafe request must carry the session's token,
+  `lcCsrfGuard::getToken($this->getStorage())`, in the `_csrf_token` field or the `X-CSRF-Token` header.
+
+`security.csrf.exempt` lists modules or `module/action` pairs that other sites post to on purpose (payment
+provider returns); names are compared case-insensitively without `_` and `-`.
+
+```yaml
+security:
+  csrf:
+    check: origin
+    exempt: [payment_return, checkout/notify]
 ```
 
 ### `lcWebResponse`
@@ -1126,6 +1168,28 @@ cache:
   namespace: my_project
   servers:
     - 127.0.0.1:11211
+```
+
+Cached values are unserialized when read, so whoever can write to the cache server could make PHP build
+objects. With `cache.signing_key` set, the Redis backend (`lcRedis`) stores each value with an HMAC and
+reads back only values whose HMAC matches; anything else is a miss. Changing or setting the key turns the
+existing entries into misses once. Use a secret from the environment:
+
+```yaml
+cache:
+  signing_key: env(LC_CACHE_SIGNING_KEY)
+```
+
+### Directory permissions
+
+The directories the framework creates (sessions, cache, logs) are 0777 unless `settings.dir_mode` is set
+(a quoted octal string). The `LC_DIR_MODE` environment variable sets the same for the directories created
+before the configuration is read. Use 0770 or 0775 when the web server and the command line tasks run as
+the same user or group:
+
+```yaml
+settings:
+  dir_mode: "0775"
 ```
 
 ---
