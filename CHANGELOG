@@ -1,5 +1,14 @@
 LIGHTCAST CHANGELOG:
 
+1.5.35 /2026-12-05/
+
+Security:
+- REQUEST: request.allowed_hosts lists the hosts a site answers to (a YAML list or a comma-separated string, e.g. env(LC_ALLOWED_HOSTS); ".example.com" = the domain and its subdomains). A request with any other Host header is served as the first listed host (warning logged), so a forged Host never reaches absolute URLs, e-mail links or redirects. Unset: the Host is used as sent.
+- ROUTING: the routed path agrees with the web server: decoded once (PATH_INFO from the web server is already decoded), dot segments resolved and repeated slashes merged, as nginx does. "/admin/x/../../index.php" was /index.php for nginx and /admin/x for the router. A full URL is stripped only at the start of the path ("/x/http://host/admin" routed as /admin).
+- CONTROLLER: security.csrf.check: origin (lcCsrfGuard) refuses a POST, PUT, PATCH or DELETE that the browser marks as cross-site (Sec-Fetch-Site: cross-site, or an Origin/Referer whose host is neither the request host nor in request.allowed_hosts) with 403; requests without these headers (servers) and XHR pass. token also requires the session token (_csrf_token / X-CSRF-Token). security.csrf.exempt lists modules or module/action pairs. Unset: off.
+- CACHE: lcRedis signs values with HMAC-SHA256 when cache.signing_key is set; a value without a valid HMAC reads as a miss (no unserialize of values written by someone else). lcFileCache refuses keys with control characters. lcStrings::isSerialized() never builds objects.
+- DIRS: settings.dir_mode (quoted octal, e.g. "0775"; LC_DIR_MODE before the configuration is read) sets the mode of the directories the framework creates. Unset: 0777 as before.
+
 1.5.34 /2026-12-04/
 
 Security:
