@@ -111,7 +111,7 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
         $allowed = $this->configuration['request.allowed_hosts'];
 
         if ($allowed && is_array($this->env)) {
-            $allowed = array_values(array_filter(array_map('trim', (array)$allowed)));
+            $allowed = self::parseHostList($allowed);
             $host = isset($this->env['HTTP_HOST']) ? (string)$this->env['HTTP_HOST'] : '';
 
             if ($allowed && !self::isAllowedHost($host, $allowed)) {
@@ -125,6 +125,22 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
                 }
             }
         }
+    }
+
+    /**
+     * request.allowed_hosts as a list: a YAML list, or a comma-separated string (e.g. from env(LC_ALLOWED_HOSTS),
+     * so each environment can list its own hosts).
+     *
+     * @param mixed $value
+     * @return array
+     */
+    public static function parseHostList($value)
+    {
+        if (is_string($value)) {
+            $value = explode(',', $value);
+        }
+
+        return array_values(array_filter(array_map('trim', (array)$value), 'strlen'));
     }
 
     /**

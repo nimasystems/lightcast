@@ -54,6 +54,15 @@ $_SERVER['HTTP_HOST'] = 'shop.example.com';
 $r = $make(['request.allowed_hosts' => ['www.example.com', '.example.com']]);
 lc_assert_same('listed Host kept', 'shop.example.com', $r->getHostname());
 
+$_SERVER['HTTP_HOST'] = 'shop.example.com';
+$r = $make(['request.allowed_hosts' => 'www.example.com, .example.com']);
+lc_assert_same('comma-separated string (env()): listed Host kept', 'shop.example.com', $r->getHostname());
+lc_assert_same('parseHostList()', ['a.test', '.b.test'], lcWebRequest::parseHostList(' a.test,, .b.test '));
+
+$_SERVER['HTTP_HOST'] = 'evil.test';
+$r = $make(['request.allowed_hosts' => 'www.example.com,.example.com']);
+lc_assert_same('comma-separated string: unlisted Host replaced', 'www.example.com', $r->getHostname());
+
 $_SERVER['HTTP_HOST'] = 'evil.test';
 $r = $make([]);
 lc_assert_same('not configured: Host as sent', 'evil.test', $r->getHostname());

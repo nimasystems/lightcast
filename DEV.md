@@ -735,7 +735,8 @@ request:
 The `Host` header comes from the client and ends up in absolute URLs (`getBaseUrl()`, links in e-mails,
 redirects). `request.allowed_hosts` lists the hosts the site answers to; a request with any other `Host` is
 served as the first listed host (a warning is logged), so health checks by IP keep working. `.example.com`
-matches the domain and every subdomain. Unset: the `Host` header is used as sent.
+matches the domain and every subdomain. A comma-separated string works too, so each environment can give
+its own list (`allowed_hosts: env(LC_ALLOWED_HOSTS)`). Unset: the `Host` header is used as sent.
 
 ```yaml
 request:
