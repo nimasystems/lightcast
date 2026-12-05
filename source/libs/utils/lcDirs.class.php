@@ -194,10 +194,65 @@ class lcDirs
         return true;
     }
 
-    public static function mkdirRecursive($path, $mode = 0777)
+    /** @var int|null settings.dir_mode (see setDirMode()); null: LC_DIR_MODE, else 0777 */
+    protected static $dir_mode;
+
+    /**
+     * The mode of the directories the framework creates (sessions, cache, logs, uploads), from settings.dir_mode.
+     * Unset, they are created 0777 (world-writable), as before. Give it as a quoted octal string ("0775",
+     * "0770"): another user on the server must not be able to write into the cache or session folders. A
+     * number works too: 509 (= 0775) as is, 775 read as octal digits. The LC_DIR_MODE environment variable
+     * sets the same before the configuration is read (the directories created during boot).
+     *
+     * @param string|int|null $mode
+     * @return void
+     */
+    public static function setDirMode($mode)
+    {
+        self::$dir_mode = self::parseMode($mode);
+    }
+
+    /**
+     * @return int|null
+     */
+    public static function getDirMode()
+    {
+        if (self::$dir_mode === null && ($env = getenv('LC_DIR_MODE')) !== false) {
+            return self::parseMode($env);
+        }
+
+        return self::$dir_mode;
+    }
+
+    /**
+     * @param string|int|null $mode
+     * @return int|null The mode, or null when not given or invalid.
+     */
+    public static function parseMode($mode)
+    {
+        if (is_int($mode)) {
+            if ($mode >= 0 && $mode <= 0777) {
+                return $mode;
+            }
+
+            $mode = (string)$mode;
+        }
+
+        if (!is_string($mode) || !preg_match('/^0?[0-7]{3}$/', trim($mode))) {
+            return null;
+        }
+
+        return octdec(trim($mode));
+    }
+
+    public static function mkdirRecursive($path, $mode = null)
     {
         if (is_dir($path)) {
             return true;
+        }
+
+        if ($mode === null) {
+            $mode = self::getDirMode() !== null ? self::getDirMode() : 0777;
         }
 
         $old = umask(0);
@@ -419,8 +474,12 @@ class lcDirs
         return is_writable($dirname);
     }
 
-    public static function create($dirname, $recursive = false, $mode = 0777)
+    public static function create($dirname, $recursive = false, $mode = null)
     {
+        if ($mode === null) {
+            $mode = self::getDirMode() !== null ? self::getDirMode() : 0777;
+        }
+
         try {
             if ($recursive) {
                 self::mkdirRecursive($dirname, $mode);
