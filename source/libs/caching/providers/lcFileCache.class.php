@@ -86,7 +86,7 @@ class lcFileCache extends lcCacheStore
         try {
             // check / create main cache folder
             if (!lcDirs::exists($this->cache_folder)) {
-                lcDirs::mkdirRecursive($this->cache_folder, self::FILE_MODE);
+                lcDirs::mkdirRecursive($this->cache_folder);
             }
 
             // check for cache folders - recreate folder structure
@@ -95,7 +95,7 @@ class lcFileCache extends lcCacheStore
                     $dirname = $this->cache_folder . DS . $i . DS . $j;
 
                     if (!lcDirs::exists($dirname)) {
-                        lcDirs::mkdirRecursive($dirname, self::FILE_MODE);
+                        lcDirs::mkdirRecursive($dirname);
                     }
                 }
             }
@@ -377,8 +377,9 @@ class lcFileCache extends lcCacheStore
 
     private function write($key, $data = null, $write_type = self::WRITE_DATA, $lifetime = null)
     {
-        if (strlen($key) < 1) {
-            throw new lcInvalidArgumentException('Invalid cache KEY name: ' . $key);
+        if (strlen($key) < 1 || preg_match('/[\x00-\x1f\x7f]/', $key)) {
+            // a tab or a line break in a key would write extra lines into cache.meta (another key, another file)
+            throw new lcInvalidArgumentException('Invalid cache KEY name');
         }
 
         $lifetime = isset($lifetime) ?

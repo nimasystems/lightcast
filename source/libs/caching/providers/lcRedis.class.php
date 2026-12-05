@@ -96,7 +96,7 @@ class lcRedis extends lcCacheStore
     public function set($key, $value = null, array $options = [])
     {
         $lifetime = isset($options['lifetime']) ? (int)$options['lifetime'] : 0;
-        $value = $value ? serialize($value) : '';
+        $value = $value ? self::sign(serialize($value), $this->getSigningKey()) : '';
 
         // SETEX rejects a non-positive TTL ("invalid expire time"), which used to make every
         // write without a lifetime fail; store those without an expiry instead
@@ -120,7 +120,70 @@ class lcRedis extends lcCacheStore
     public function get($key)
     {
         $v = $this->getBackend()->get($key);
-        return $v ? @unserialize($v) : $v;
+
+        if (!$v) {
+            return $v;
+        }
+
+        $v = self::verify($v, $this->getSigningKey());
+
+        return $v !== null ? @unserialize($v) : null;
+    }
+
+    /** Prefix of a signed value: SIGNED_PREFIX, 64 hex characters of HMAC-SHA256, then the serialized value. */
+    const SIGNED_PREFIX = 'lcs1:';
+
+    /**
+     * cache.signing_key: when set, values are stored with an HMAC and read back only when it matches, so whoever
+     * can write to the Redis server (another app on a shared server, a leaked password) cannot make PHP
+     * unserialize objects of their choosing. A value without a valid HMAC reads as a miss. Unset: values are
+     * stored and read unsigned, as before.
+     *
+     * @return string
+     */
+    protected function getSigningKey()
+    {
+        return isset($this->options['signing_key']) ? (string)$this->options['signing_key'] : '';
+    }
+
+    /**
+     * @param string $serialized
+     * @param string $key
+     * @return string The value to store.
+     */
+    public static function sign($serialized, $key)
+    {
+        if ($key === '') {
+            return $serialized;
+        }
+
+        return self::SIGNED_PREFIX . hash_hmac('sha256', $serialized, $key) . ':' . $serialized;
+    }
+
+    /**
+     * @param string $stored
+     * @param string $key
+     * @return string|null The serialized value, or null when a signing key is set and the HMAC is missing or wrong.
+     */
+    public static function verify($stored, $key)
+    {
+        $stored = (string)$stored;
+        $plen = strlen(self::SIGNED_PREFIX);
+        $signed = strncmp($stored, self::SIGNED_PREFIX, $plen) === 0 && strlen($stored) > $plen + 65 &&
+            $stored[$plen + 64] === ':';
+
+        if ($key === '') {
+            // no key: an unsigned value as before; a signed one (key removed) is still readable
+            return $signed ? substr($stored, $plen + 65) : $stored;
+        }
+
+        if (!$signed) {
+            return null;
+        }
+
+        $serialized = substr($stored, $plen + 65);
+
+        return hash_equals(hash_hmac('sha256', $serialized, $key), substr($stored, $plen, 64)) ? $serialized : null;
     }
 
     public function clear()
