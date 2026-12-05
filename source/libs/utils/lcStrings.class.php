@@ -67,7 +67,8 @@ class lcStrings
 
     public static function isSerialized($string)
     {
-        return (@unserialize($string) !== false || $string == 'b:0;');
+        // only a check: never build objects (a value from a request or a cache must not run __wakeup/__destruct)
+        return is_string($string) && (@unserialize($string, ['allowed_classes' => false]) !== false || $string == 'b:0;');
     }
 
     public static function capitalizeWords($string)
