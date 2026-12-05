@@ -635,6 +635,12 @@ class lcApp extends lcObj
             unset($memory_limit);
         }
 
+        // settings.dir_mode: the mode of the directories the framework creates (unset: 0777)
+        if (($dir_mode = $this->configuration['settings.dir_mode']) !== null) {
+            lcDirs::setDirMode($dir_mode);
+            unset($dir_mode);
+        }
+
         if ($project_configuration) {
             $project_configuration->executeAfter();
         }
