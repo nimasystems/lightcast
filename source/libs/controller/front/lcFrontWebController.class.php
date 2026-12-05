@@ -95,8 +95,58 @@ class lcFrontWebController extends lcFrontController
      */
     protected function shouldDispatch($controller_name, $action_name, array $params = null): bool
     {
+        // security.csrf: a request from another site that would change data is refused
+        if (!$this->isCsrfAllowed($controller_name, $action_name, $params)) {
+            throw new lcAccessDeniedException('Cross-site request refused');
+        }
+
         // handler called just before dispatching by front controller
         return $this->isRequestSuported();
+    }
+
+    /**
+     * The security.csrf check (lcCsrfGuard) for the routed module and action.
+     *
+     * @param string $controller_name
+     * @param string $action_name
+     * @param array|null $params
+     * @return bool
+     */
+    protected function isCsrfAllowed($controller_name, $action_name, array $params = null)
+    {
+        $mode = lcCsrfGuard::parseMode($this->configuration['security.csrf.check']);
+        $request = $this->request;
+
+        if ($mode === lcCsrfGuard::MODE_OFF || !$request instanceof lcWebRequest) {
+            return true;
+        }
+
+        $env = [];
+
+        foreach (['REQUEST_METHOD', 'HTTP_SEC_FETCH_SITE', 'HTTP_ORIGIN', 'HTTP_REFERER', 'HTTP_HOST',
+                     'HTTP_X_REQUESTED_WITH', lcCsrfGuard::TOKEN_HEADER_ENV] as $k) {
+            $v = $request->env($k);
+
+            if ($v !== null && $v !== false) {
+                $env[$k] = (string)$v;
+            }
+        }
+
+        $token = isset($params[lcCsrfGuard::TOKEN_PARAM]) && is_string($params[lcCsrfGuard::TOKEN_PARAM]) ?
+            $params[lcCsrfGuard::TOKEN_PARAM] : null;
+
+        $allowed = lcCsrfGuard::isAllowed($mode, $env, $controller_name, $action_name,
+            array_values(array_filter((array)$this->configuration['security.csrf.exempt'])),
+            array_values(array_filter((array)$this->configuration['request.allowed_hosts'])),
+            $this->getStorage(), $token);
+
+        if (!$allowed) {
+            $this->warning('Cross-site ' . $env['REQUEST_METHOD'] . ' refused: ' . $controller_name . '/' . $action_name .
+                ' (Sec-Fetch-Site: ' . (isset($env['HTTP_SEC_FETCH_SITE']) ? $env['HTTP_SEC_FETCH_SITE'] : '-') .
+                ', Origin: ' . (isset($env['HTTP_ORIGIN']) ? substr($env['HTTP_ORIGIN'], 0, 100) : '-') . ')');
+        }
+
+        return $allowed;
     }
 
     /**
