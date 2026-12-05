@@ -105,6 +105,106 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
         if (is_array($this->env) && $this->protocol) {
             $this->protocol = self::isHttpsEnv($this->env, $this->trusted_proxies) ? self::HTTP_PROTO_HTTPS : self::HTTP_PROTO_HTTP;
         }
+
+        // request.allowed_hosts: the Host header comes from the client and ends up in absolute URLs (links in
+        // e-mails, redirects). A Host not on the list is replaced by the first listed host.
+        $allowed = $this->configuration['request.allowed_hosts'];
+
+        if ($allowed && is_array($this->env)) {
+            $allowed = array_values(array_filter(array_map('trim', (array)$allowed)));
+            $host = isset($this->env['HTTP_HOST']) ? (string)$this->env['HTTP_HOST'] : '';
+
+            if ($allowed && !self::isAllowedHost($host, $allowed)) {
+                $replacement = ltrim($allowed[0], '.');
+
+                if ($replacement !== '*') {
+                    $this->warning('Host not in request.allowed_hosts, served as ' . $replacement . ': ' .
+                        substr(preg_replace('/[^\x20-\x7e]/', '?', $host), 0, 100));
+                    $this->env['HTTP_HOST'] = $replacement;
+                    $_SERVER['HTTP_HOST'] = $replacement;
+                }
+            }
+        }
+    }
+
+    /**
+     * Whether a Host header value is in an allow list (request.allowed_hosts). Entries are host names compared
+     * without the port and case-insensitively; ".example.com" matches example.com and every subdomain; "*"
+     * matches any host. A value with characters a host name cannot have never matches.
+     *
+     * @param string $host The Host header (may carry a port).
+     * @param array $allowed
+     * @return bool
+     */
+    public static function isAllowedHost($host, array $allowed)
+    {
+        $host = strtolower(trim((string)$host));
+        $host = preg_replace('/:\d+$/', '', $host);
+        $host = rtrim($host, '.');
+
+        if ($host === '' || !preg_match('/^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])$/', $host)) {
+            return false;
+        }
+
+        foreach ($allowed as $entry) {
+            $entry = rtrim(strtolower(trim((string)$entry)), '.');
+
+            if ($entry === '*' || $entry === $host) {
+                return true;
+            }
+
+            if ($entry !== '' && $entry[0] === '.' &&
+                ($host === substr($entry, 1) || substr($host, -strlen($entry)) === $entry)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The path the router sees, made to agree with the web server: percent-decoded once, dot segments
+     * resolved ("/a/b/../c" is "/a/c") and repeated slashes merged, as nginx does for $uri and its location
+     * rules. Otherwise "/admin/x/../../index.php" was one URL for nginx and another for the router.
+     *
+     * @param string $path
+     * @param bool $decode false when the path is already decoded (PATH_INFO from the web server)
+     * @return string
+     */
+    public static function normalizePath($path, $decode = true)
+    {
+        $path = trim((string)$path);
+
+        if ($decode) {
+            $path = urldecode($path);
+        }
+
+        $path = str_replace("\0", '', $path);
+
+        if ($path === '') {
+            return '';
+        }
+
+        $out = [];
+        $segments = explode('/', $path);
+        $last = end($segments);
+
+        foreach ($segments as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+
+            if ($segment === '..') {
+                array_pop($out);
+                continue;
+            }
+
+            $out[] = $segment;
+        }
+
+        $trailing = $out && ($last === '' || $last === '.' || $last === '..') ? '/' : '';
+
+        return '/' . implode('/', $out) . $trailing;
     }
 
     /**
@@ -935,13 +1035,14 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
             $this->env['REQUEST_URI'] = $uri;
         }
 
-        // fix path info - add it if missing
+        // fix path info - add it if missing. PATH_INFO from the web server is already decoded; without it, the
+        // path was taken from the raw REQUEST_URI and is decoded here (once)
         if (!isset($this->env['PATH_INFO'])) {
             $this->env['PATH_INFO'] = '';
         } else {
-            $uri = $this->env['PATH_INFO'];
-            $uri = trim(urldecode($uri));
-            $this->env['PATH_INFO'] = $uri;
+            $from_server = isset($_SERVER['PATH_INFO']) && (string)$_SERVER['PATH_INFO'] !== '' &&
+                $_SERVER['PATH_INFO'] === $this->env['PATH_INFO'];
+            $this->env['PATH_INFO'] = self::normalizePath($this->env['PATH_INFO'], !$from_server);
         }
 
         // some sanity checks
