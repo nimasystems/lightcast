@@ -131,6 +131,11 @@ class lcCsrfGuard
             return true;
         }
 
+        // "*" in request.allowed_hosts accepts any Host; it must not make every site's Origin our own
+        $allowed_hosts = array_values(array_filter($allowed_hosts, function ($entry) {
+            return trim((string)$entry) !== '*';
+        }));
+
         return $allowed_hosts && lcWebRequest::isAllowedHost($url_host, $allowed_hosts);
     }
 
