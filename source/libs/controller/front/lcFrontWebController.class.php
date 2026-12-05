@@ -112,7 +112,7 @@ class lcFrontWebController extends lcFrontController
 
         $allowed = lcCsrfGuard::isAllowed($mode, $env, $controller_name, $action_name,
             array_values(array_filter((array)$this->configuration['security.csrf.exempt'])),
-            array_values(array_filter((array)$this->configuration['request.allowed_hosts'])),
+            lcWebRequest::parseHostList($this->configuration['request.allowed_hosts']),
             $this->getStorage(), $token);
 
         if (!$allowed) {
