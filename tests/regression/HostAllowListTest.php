@@ -41,6 +41,7 @@ $make = function (array $config) use ($init, $conf) {
     $r = new lcWebRequest();
     $init->invoke($r);
     $conf->setValue($r, new lcTestAllowedHostsConfig($config));
+    $r->setEventDispatcher(new lcEventDispatcher());
     $r->initialize();
     return $r;
 };
