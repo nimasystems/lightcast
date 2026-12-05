@@ -291,7 +291,8 @@ class lcPatternRouting extends lcRouting implements iRouteBasedRouting, iCacheab
         }
 
         // strip out protocol / domain
-        $path = preg_replace("/(http|https)\:\/\/([\w\d].*?)(\/|$)/iu", '', $url);
+        // only a full URL at the start: "/x/http://host/admin" is not "/admin"
+        $path = preg_replace("/^(http|https)\:\/\/([\w\d].*?)(\/|$)/iu", '', $url);
 
         // strip out the script filename if in the url
         $scr_filename = isset($_SERVER['SCRIPT_FILENAME']) ? ('/' . basename((string)$_SERVER['SCRIPT_FILENAME'])) : null;
