@@ -1,5 +1,10 @@
 LIGHTCAST CHANGELOG:
 
+2.0.2 /2026-12-05/
+
+Fixes:
+- BOOT: LIGHTCAST_VER / LC_VER report the release (2.0.1 still said 2.0.0: X-Powered-By and the application's target/minimum version checks).
+
 2.0.1 /2026-12-05/
 
 Security:
