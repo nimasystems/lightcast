@@ -43,6 +43,8 @@ lc_assert_same('same-site sibling not allowed: refused', false, lcCsrfGuard::isA
 lc_assert_same('same-site sibling in request.allowed_hosts: passes', true, lcCsrfGuard::isAllowed($O,
     $post + ['HTTP_SEC_FETCH_SITE' => 'same-site', 'HTTP_ORIGIN' => 'https://shop.example.com'], 'members', 'save',
     [], ['.example.com']));
+lc_assert_same('"*" in request.allowed_hosts does not trust every Origin', false, lcCsrfGuard::isAllowed($O,
+    $post + ['HTTP_ORIGIN' => 'https://evil.test'], 'members', 'save', [], ['*']));
 lc_assert_same('Referer of another host (no Origin): refused', false, lcCsrfGuard::isAllowed($O,
     $post + ['HTTP_REFERER' => 'https://evil.test/form'], 'members', 'save'));
 lc_assert_same('Referer of this host: passes', true, lcCsrfGuard::isAllowed($O,
