@@ -1,5 +1,18 @@
 LIGHTCAST CHANGELOG:
 
+1.5.37 /2026-12-06/
+
+PHP 8 runtime fixes, found by running a host app on PHP 8.5 (the 1.5.36 tests did not reach these paths). PHP 7.4 behaviour is unchanged, except that log_errors_max_len=0 no longer drops the web logs there too.
+
+Fixes (PHP 8):
+- CONTROLLER: lcWebController, lcWebServiceController and lcTaskController pass the action params positionally, as on PHP 7.4. With string keys PHP 8 made them named arguments: every request and task threw "Unknown named parameter $type".
+- PROPEL: the propel task (propel models, sql, ...) no longer fails after Phing has run: it called fclose() on streams Phing had closed, a TypeError on PHP 8.
+- UTILS: lcStrings::url_slug() on PHP 8 takes the string as UTF-8. Encoding detection over mb_list_encodings() read even-length ASCII or Cyrillic as UTF-16 on PHP 8.1+ ('cafe' became '慣敦', 'дом' '듐뻐볐'). PHP 7 keeps its detection, so its slugs are byte-identical; on PHP 8 invalid UTF-8 bytes become delimiters (PHP 7 read them as another encoding).
+- LOGGER: lcFileLoggerNG writes the buffered logs of web requests on PHP 8: the chunk size came from log_errors_max_len, removed in PHP 8.1, so it was 0 and no web log line was written. It falls back to 1024 when the setting is missing or 0.
+- ERRORS: lcErrorHandler no longer warns on PHP 8.5 when settings.exception_http_header has sent a raw "HTTP/..." status line before http_response_code() (in debug mode the warning turned the error page into a fatal error).
+- Null to internal functions (8.1) and null as an array offset (8.5), deprecations that throw in debug mode: lcRoute, lcStrings::splitLocaleCode(), lcHttpAcceptParser, lcWebRequest URL prefix, lcHTMLTemplateLayoutView, lcHtmlTag::addClass(), lcPropelConnection::quoteTrimmed(), lcWebResponse::sendChunkedStream(), lcFileLoggerNG, vendored Propel DebugPDOStatement and ModelCriteria::endUse(). lcCurl calls curl_close() (deprecated in 8.5, a no-op since 8.0) on PHP 7 only.
+- Tests: a regression check for each fix (controller dispatch, propel task run, url_slug, buffered log flush, error response, null arguments); 513 checks on 7.4, 506 on 8.5.
+
 1.5.36 /2026-12-06/
 
 Runs on PHP 7.4-8.5 (CI tests both ends; hosts on either work from the same release).
