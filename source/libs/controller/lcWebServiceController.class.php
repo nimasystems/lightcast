@@ -232,7 +232,7 @@ abstract class lcWebServiceController extends lcWebBaseController implements iPl
         }
 
         // run before execute
-        call_user_func_array([$this, 'beforeExecute'], $action_params);
+        call_user_func_array([$this, 'beforeExecute'], array_values($action_params));
 
         // call the action
         // unfortunately the way we are handling variables at the moment
@@ -244,10 +244,10 @@ abstract class lcWebServiceController extends lcWebBaseController implements iPl
         $call_input = $call_style == lcController::CALL_STYLE_REQRESP ?
             [$this->getRequest()] : $action_params;
 
-        $this->action_result = call_user_func_array([$this, $action], $call_input);
+        $this->action_result = call_user_func_array([$this, $action], array_values($call_input));
 
         // run after execute
-        call_user_func_array([$this, 'afterExecute'], $action_params);
+        call_user_func_array([$this, 'afterExecute'], array_values($action_params));
 
         // notify after the action has been executed
         if ($this->event_dispatcher) {
