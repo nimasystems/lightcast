@@ -30,7 +30,7 @@ jobs:
 
       - name: Lint (php -l on the framework kernel)
         run: |
-          find source/libs tests -name '*.php' -print0 | xargs -0 -n 50 -P 4 php -l -d error_reporting=-1 -d display_errors=1 > /tmp/lint.log || true
+          find source/libs tests -name '*.php' -print0 | xargs -0 -n 1 -P 4 php -l -d error_reporting=-1 -d display_errors=1 > /tmp/lint.log || true
           grep -v '^No syntax errors' /tmp/lint.log || true
           if grep -qE 'Parse error|Fatal error' /tmp/lint.log; then exit 1; fi
 
