@@ -1297,7 +1297,7 @@ private $needsTransactionInPostgres;
 
             if ($this->getAttribute('valueSet', null) !== null) {
                 if (version_compare(PHP_VERSION, '5.3.0', '>=')) {
-                    $valueSet = str_getcsv($this->getAttribute("valueSet"));
+                    $valueSet = str_getcsv($this->getAttribute("valueSet"), ',', '"', '\\'); // the default escape, explicit (PHP 8.4)
                 } else {
                     // unfortunately, no good fallback for PHP 5.2
                     $valueSet = explode(',', $this->getAttribute("valueSet"));
@@ -1306,7 +1306,7 @@ private $needsTransactionInPostgres;
                 $this->valueSet = $valueSet;
             } else if (preg_match('/enum\((.*?)\)/i', $this->getAttribute('sqlType', ''), $matches)) {
                 if (version_compare(PHP_VERSION, '5.3.0', '>=')) {
-                    $valueSet = str_getcsv($matches['1'], ',', '\'');
+                    $valueSet = str_getcsv($matches['1'], ',', '\'', '\\'); // the default escape, explicit (PHP 8.4)
                 } else {
                     // unfortunately, no good fallback for PHP 5.2
                     $valueSet = [];
