@@ -30,13 +30,16 @@ Both lines are maintained. A host project's layout decides its line; projects do
 ## Verifying Changes
 
 - `php tests/run.php` runs every regression check under `tests/` (`security/`, `regression/`): plain
-  PHP scripts, no PHPUnit, exit code 1 on failure. Run them on **PHP 7.4**, e.g.
-  `docker run --rm -v "$PWD":/app -w /app devilbox/php-fpm:7.4-prod php tests/run.php`. The Redis check
-  is skipped unless `LC_TEST_REDIS` and `LC_TEST_PREDIS_AUTOLOAD` are set. Add a `*Test.php` file for
+  PHP scripts, no PHPUnit, exit code 1 on failure. Run them on **PHP 7.4 and 8.5** (CI does both):
+  `docker run --rm -v "$PWD":/app -w /app devilbox/php-fpm:7.4-prod php tests/run.php` and, with any
+  PHP 8.5 image that has mbstring, intl, yaml and pdo_sqlite,
+  `docker run --rm -v "$PWD":/app -w /app <php-8.5-image> php -d error_reporting=-1 tests/run.php`. The Redis
+  check is skipped unless `LC_TEST_REDIS` and `LC_TEST_PREDIS_AUTOLOAD` are set. Add a `*Test.php` file for
   every fix, and make sure it fails before the fix.
-- Target **PHP 7.4** (`composer.json` requires `>=7.4`; production hosts run 7.4). The code has no
-  `strict_types` and few typed properties; don't introduce PHP 8 syntax. The local `php` is 8.x, so
-  `php -l` doesn't catch 8.x-only syntax and floods you with deprecations.
+- The same code must run on **PHP 7.4 and 8.5** (`composer.json` requires `>=7.4`; hosts on both).
+  The code has no `strict_types` and few typed properties; don't introduce PHP 8-only syntax. Lint
+  with `php -l -d error_reporting=-1` on both versions: on 8.5 it must report no `Parse error|Fatal error`
+  (deprecations are printed, they don't fail CI).
 - The real check is a host project on the same line: point its `nimasystems/lightcast` at the branch
   or commit and exercise the affected path (web request, `./shell/cmd` task, Propel build).
 
