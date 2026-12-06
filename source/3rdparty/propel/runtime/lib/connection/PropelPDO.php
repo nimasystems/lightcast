@@ -233,6 +233,7 @@ class PropelPDO extends PDO
      *
      * @return mixed
      */
+    #[\ReturnTypeWillChange]
     public function getAttribute($attribute)
     {
         switch ($attribute) {
@@ -257,6 +258,7 @@ class PropelPDO extends PDO
      *
      * @return void
      */
+    #[\ReturnTypeWillChange]
     public function setAttribute($attribute, $value)
     {
         switch ($attribute) {
@@ -494,6 +496,7 @@ class PropelPDO extends PDO
      *
      * @return boolean
      */
+    #[\ReturnTypeWillChange]
     public function beginTransaction()
     {
         $return = true;
@@ -517,6 +520,7 @@ class PropelPDO extends PDO
      *
      * @throws PropelException
      */
+    #[\ReturnTypeWillChange]
     public function commit()
     {
         $return = true;
@@ -546,6 +550,7 @@ class PropelPDO extends PDO
      *
      * @return boolean Whether operation was successful.
      */
+    #[\ReturnTypeWillChange]
     public function rollBack()
     {
         $return = true;
@@ -607,6 +612,7 @@ class PropelPDO extends PDO
      *
      * @return PDOStatement
      */
+    #[\ReturnTypeWillChange]
     public function prepare($sql, $driver_options = [])
     {
         if ($this->useDebug) {
@@ -639,6 +645,7 @@ class PropelPDO extends PDO
      *
      * @return integer
      */
+    #[\ReturnTypeWillChange]
     public function exec($sql)
     {
         if ($this->useDebug) {
@@ -678,18 +685,15 @@ class PropelPDO extends PDO
      *
      * @return PDOStatement
      */
-    public function query()
+    #[\ReturnTypeWillChange]
+    public function query($statement = null, $fetchMode = null, ...$fetchModeArgs)
     {
         if ($this->useDebug) {
             $debug = $this->getDebugSnapshot();
         }
 
         $args = func_get_args();
-        if (version_compare(PHP_VERSION, '5.3', '<')) {
-            $return = call_user_func_array([$this, 'parent::query'], $args);
-        } else {
-            $return = call_user_func_array('parent::query', $args);
-        }
+        $return = parent::query(...$args);
 
         if ($this->useDebug) {
             $sql = $args[0];
