@@ -691,7 +691,11 @@ class lcStrings
     public static function url_slug($str, $options = [])
     {
         // Make sure string is in UTF-8 and strip invalid UTF-8 characters
-        $str = mb_convert_encoding((string)$str, 'UTF-8', mb_list_encodings());
+        // PHP 8 detects even-length ASCII or Cyrillic as UTF-16 over mb_list_encodings() ('cafe' became '慣敦'),
+        // so there the string is taken as UTF-8. PHP 7 keeps its detection: its slugs stay byte-identical.
+        $str = PHP_VERSION_ID < 80000 ?
+            mb_convert_encoding((string)$str, 'UTF-8', mb_list_encodings()) :
+            mb_convert_encoding((string)$str, 'UTF-8', 'UTF-8');
 
         $defaults = [
             'delimiter' => '-',
