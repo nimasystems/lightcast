@@ -101,21 +101,25 @@ class lcEvent extends lcObj implements ArrayAccess
             'Is Processed: ' . $this->processed . ", \n";
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($offset)
     {
         return isset($this->params[$offset]);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         return (isset($this->params[$offset]) ? $this->params[$offset] : null);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
         $this->params[$offset] = $value;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
         unset($this->params[$offset]);

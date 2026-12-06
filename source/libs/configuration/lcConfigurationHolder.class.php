@@ -133,6 +133,7 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
      * @param $offset
      * @return mixed|null
      */
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         if (!$this->offsetExists($offset)) {

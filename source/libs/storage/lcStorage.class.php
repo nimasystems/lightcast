@@ -147,6 +147,7 @@ abstract class lcStorage extends lcResidentObj implements iProvidesCapabilities,
 
     abstract public function count($namespace = null);
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($name)
     {
         return $this->get($name) ? true : false;
@@ -154,11 +155,13 @@ abstract class lcStorage extends lcResidentObj implements iProvidesCapabilities,
 
     abstract public function get($key, $namespace = null);
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($name)
     {
         return $this->get($name);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($name, $value)
     {
         return $this->set($name, $value);
@@ -166,6 +169,7 @@ abstract class lcStorage extends lcResidentObj implements iProvidesCapabilities,
 
     abstract public function set($key, $value, $namespace = null);
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($name)
     {
         return $this->remove($name);

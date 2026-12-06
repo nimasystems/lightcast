@@ -109,11 +109,13 @@ abstract class lcUser extends lcResidentObj implements iProvidesCapabilities, Ar
         return isset($this->attributes[$name]);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($offset)
     {
         return isset($this->attributes[$offset]);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         return $this->getAttribute($offset);
@@ -124,6 +126,7 @@ abstract class lcUser extends lcResidentObj implements iProvidesCapabilities, Ar
         return $this->attributes[$name] ?? null;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
         $this->setAttribute($offset, $value);
@@ -134,6 +137,7 @@ abstract class lcUser extends lcResidentObj implements iProvidesCapabilities, Ar
         $this->attributes[$name] = $value;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
         $this->unsetAttribute($offset);

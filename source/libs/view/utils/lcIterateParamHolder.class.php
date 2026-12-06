@@ -320,11 +320,13 @@ class lcIterateParamHolder extends lcObj implements ArrayAccess
         $this->params[$name] = $value;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($name)
     {
         return array_key_exists($name, $this->params);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($name)
     {
         if (!array_key_exists($name, $this->params)) {
@@ -334,11 +336,13 @@ class lcIterateParamHolder extends lcObj implements ArrayAccess
         return $this->params[$name];
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($name, $value)
     {
         $this->params[$name] = $value;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($name)
     {
         unset($this->params[$name]);

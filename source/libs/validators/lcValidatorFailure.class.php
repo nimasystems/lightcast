@@ -61,6 +61,7 @@ class lcValidatorFailure implements Serializable, JsonSerializable
 
     #pragma mark - JsonSerializable
 
+    #[\ReturnTypeWillChange]
     public function jsonSerialize()
     {
         return json_encode([

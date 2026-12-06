@@ -58,21 +58,25 @@ abstract class lcCacheStore extends lcResidentObj implements ArrayAccess, iCache
 
     abstract public function count();
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($name)
     {
         return $this->get($name) ? true : false;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($name)
     {
         return $this->get($name);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($name, $value)
     {
         return $this->set($name, $value);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($name)
     {
         return $this->remove($name);
