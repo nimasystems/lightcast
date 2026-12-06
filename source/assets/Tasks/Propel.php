@@ -876,10 +876,14 @@ class Propel extends lcTaskController
             $stream_ok->close();
             $stream_err->close();
 
-            /** @noinspection PhpUsageOfSilenceOperatorInspection */
-            @fclose($descr_ok);
-            /** @noinspection PhpUsageOfSilenceOperatorInspection */
-            @fclose($descr_err);
+            // OutputStream::close() has closed them: fclose() on a closed stream is a TypeError on PHP 8
+            if (is_resource($descr_ok)) {
+                fclose($descr_ok);
+            }
+
+            if (is_resource($descr_err)) {
+                fclose($descr_err);
+            }
 
             $captured_errors = PropelPhing::getCapturedPhpErrors();
 
