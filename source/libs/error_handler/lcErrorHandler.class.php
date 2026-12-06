@@ -700,7 +700,8 @@ class lcErrorHandler extends lcResidentObj implements iProvidesCapabilities, iEr
         assert($exit_code > 0);
 
         if (PHP_GREATER_EQUAL_54) {
-            http_response_code($status_code);
+            // @: PHP 8.5 warns that it has no effect after a raw "HTTP/..." status header (it had none before either)
+            @http_response_code($status_code);
         }
 
         if ($response) {
