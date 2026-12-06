@@ -238,8 +238,10 @@ class lcFileLoggerNG extends lcLogger
         $logs = $this->buffered_logs;
 
         if ($logs) {
-            // log_errors_max_len was removed in PHP 8.1 (ini_get() is false): a 0 chunk size wrote nothing
-            $max_len = (int)ini_get('log_errors_max_len') ?: 1024;
+            // log_errors_max_len was removed in PHP 8.1 (ini_get() returns false, a 0 chunk size wrote nothing):
+            // 1024 is PHP 7.4's default
+            $max_len = ini_get('log_errors_max_len');
+            $max_len = $max_len === false ? 1024 : (int)$max_len;
 
             foreach ($logs as $filename => $logs1) {
 

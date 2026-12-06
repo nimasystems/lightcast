@@ -92,6 +92,17 @@ $logger->flushLogs();
 $app2 = $read('app.log');
 lc_assert_true('buffered logs: a 3000-byte line is written whole', strpos($app2, $long . "\r\n") !== false);
 
+// PHP 7: log_errors_max_len=0 still writes nothing, as before (behaviour unchanged there)
+if (PHP_VERSION_ID < 80000) {
+    $saved_max_len = ini_get('log_errors_max_len');
+    ini_set('log_errors_max_len', '0');
+    $before = $read('app.log');
+    $logger->info('a line with log_errors_max_len=0');
+    $logger->flushLogs();
+    lc_assert_same('PHP 7, log_errors_max_len=0: nothing written, as before', $before, $read('app.log'));
+    ini_set('log_errors_max_len', $saved_max_len);
+}
+
 restore_error_handler();
 
 foreach (['app.log', 'error.log'] as $name) {

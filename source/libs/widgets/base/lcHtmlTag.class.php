@@ -38,7 +38,7 @@ abstract class lcHtmlTag extends lcHtmlBaseTag implements iCoreAttributes, iEven
      */
     public function addClass($class_name)
     {
-        $this->classes[(string)$class_name] = $class_name;
+        $this->classes[$class_name === null ? '' : $class_name] = $class_name;
         $this->setAttribute('class', $this->getClass());
         return $this;
     }

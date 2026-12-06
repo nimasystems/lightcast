@@ -3,7 +3,9 @@
  * lcStrings::url_slug() gives PHP 7.4's slugs on PHP 8. It converted the string with encoding detection over
  * mb_list_encodings(); PHP 8.1+ detects even-length ASCII or Cyrillic as UTF-16, so 'cafe' became '慣敦' and
  * 'дом' '듐뻐볐'. On PHP 8 the string is taken as UTF-8; PHP 7 keeps its detection, so its slugs are unchanged
- * for every input. The expected values below are the 1.5.36 results on PHP 7.4.
+ * for every input. PHP 8 gives PHP 7.4's slugs for valid UTF-8, except uppercase Greek words ending in Σ
+ * (mb_strtolower()'s final-sigma rule since PHP 8.3, not this fix). The expected values below are the 1.5.36
+ * results on PHP 7.4.
  */
 
 $errors = [];
@@ -59,6 +61,9 @@ $invalid = PHP_VERSION_ID < 80000 ? [
 foreach ($invalid as $c) {
     lc_assert_same('url_slug: invalid UTF-8 ' . bin2hex($c[0]), $c[1], lcStrings::url_slug($c[0]));
 }
+
+// uppercase Greek ending in Σ: mb_strtolower() applies the final-sigma rule since PHP 8.3
+lc_assert_same('url_slug: uppercase Greek ending in Σ', PHP_VERSION_ID < 80300 ? 'οδοσ' : 'οδος', lcStrings::url_slug('ΟΔΟΣ'));
 
 restore_error_handler();
 lc_assert_same('url_slug: no deprecation or warning', [], $errors);

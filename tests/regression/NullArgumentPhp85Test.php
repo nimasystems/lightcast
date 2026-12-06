@@ -122,6 +122,7 @@ lc_assert_same('lcHtmlTag::addClass(null): the class attribute', '', $tag->getCl
 // lcPropelConnection::quoteTrimmed(null)
 $con = new lcPropelConnection('sqlite::memory:');
 lc_assert_same('lcPropelConnection::quoteTrimmed(null)', '', $con->quoteTrimmed(null));
+lc_assert_same('lcPropelConnection::quoteTrimmed(0)', '0', $con->quoteTrimmed(0));
 
 // DebugPDOStatement: the debug query string with a null bound value
 $pdo = new PropelPDO('sqlite::memory:');
