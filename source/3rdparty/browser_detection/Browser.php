@@ -110,7 +110,7 @@ class Browser
 
     const OPERATING_SYSTEM_UNKNOWN = 'unknown';
 
-    public function Browser($userAgent = "")
+    public function __construct($userAgent = "")
     {
         $this->reset();
         if ($userAgent != "") {
@@ -118,6 +118,12 @@ class Browser
         } else {
             $this->determine();
         }
+    }
+
+    // the PHP 4 style constructor, kept for code that calls it by name (a plain method on PHP 8)
+    public function Browser($userAgent = "")
+    {
+        $this->__construct($userAgent);
     }
 
     /**
