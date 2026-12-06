@@ -671,7 +671,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
             case 'CGI_MODE':
                 return (substr(php_sapi_name(), 0, 3) == 'cgi');
             case 'HTTP_BASE':
-                return preg_replace('/^([^.])*/i', null, $this->_env('HTTP_HOST'));
+                return preg_replace('/^([^.])*/i', '', (string)$this->_env('HTTP_HOST'));
             case 'PATH_INFO':
 
                 $request_uri = $this->_env('REQUEST_URI');
