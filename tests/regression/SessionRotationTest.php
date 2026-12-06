@@ -17,12 +17,16 @@ $_SESSION = [];
 $storage = (new ReflectionClass('lcSessionStorage'))->newInstanceWithoutConstructor();
 $set = function ($obj, $class, $name, $value) {
     $p = new ReflectionProperty($class, $name);
-    $p->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $p->setAccessible(true);
+    }
     $p->setValue($obj, $value);
 };
 $get = function ($obj, $class, $name) {
     $p = new ReflectionProperty($class, $name);
-    $p->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $p->setAccessible(true);
+    }
     return $p->getValue($obj);
 };
 

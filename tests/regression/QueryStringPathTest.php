@@ -12,7 +12,9 @@ unset($_SERVER['LC_QUERY_STRING_PATH']);
 putenv('LC_QUERY_STRING_PATH');
 
 $init = new ReflectionMethod('lcRequest', 'initializeEnvironment');
-$init->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $init->setAccessible(true);
+}
 
 $r = new lcWebRequest();
 $init->invoke($r);

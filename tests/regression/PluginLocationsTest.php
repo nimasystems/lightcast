@@ -14,7 +14,9 @@ $set = function ($name, $value) use ($cfg) {
     }
 
     $p = $r->getProperty($name);
-    $p->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $p->setAccessible(true);
+    }
     $p->setValue($cfg, $value);
 };
 
@@ -42,7 +44,9 @@ class lcTestProjectConfigurationWithShared extends lcProjectConfiguration
 
 $cfg2 = (new ReflectionClass('lcTestProjectConfigurationWithShared'))->newInstanceWithoutConstructor();
 $root = new ReflectionProperty('lcProjectConfiguration', 'app_root_dir');
-$root->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $root->setAccessible(true);
+}
 $root->setValue($cfg2, '/srv/app');
 $locations2 = $cfg2->getPluginLocations();
 
