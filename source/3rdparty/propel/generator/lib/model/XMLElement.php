@@ -189,7 +189,7 @@ abstract class XMLElement
         if (is_numeric($val)) {
             return (bool)$val;
         } else {
-            return (in_array(strtolower($val), ['true', 't', 'y', 'yes'], true) ? true : false);
+            return (in_array(strtolower((string)$val), ['true', 't', 'y', 'yes'], true) ? true : false);
         }
     }
 

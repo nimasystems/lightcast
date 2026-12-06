@@ -145,10 +145,10 @@ class lcPropelBasePeerBuilder extends PHP5PeerBuilder
 
         $script .= "
 	/** the context type in which the model is located (Lightcast customization) */
-	const LC_CONTEXT_TYPE = '" . addslashes($this->getDatabase()->getAttribute(self::LC_DB_CONTEXT_TYPE_ATTR)) . "';
+	const LC_CONTEXT_TYPE = '" . addslashes((string)$this->getDatabase()->getAttribute(self::LC_DB_CONTEXT_TYPE_ATTR)) . "';
 
 	/** the context name in which the model is located (Lightcast customization) */
-	const LC_CONTEXT_NAME = '" . addslashes($this->getDatabase()->getAttribute(self::LC_DB_CONTEXT_NAME_ATTR)) . "';
+	const LC_CONTEXT_NAME = '" . addslashes((string)$this->getDatabase()->getAttribute(self::LC_DB_CONTEXT_NAME_ATTR)) . "';
 
 	/** the localized table name - singular (Lightcast customization) */
 	const LC_TITLE = '" . addslashes($lc_title) . "';

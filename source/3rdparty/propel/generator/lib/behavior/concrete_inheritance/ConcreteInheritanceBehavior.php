@@ -23,6 +23,8 @@ require_once 'ConcreteInheritanceParentBehavior.php';
  */
 class ConcreteInheritanceBehavior extends Behavior
 {
+    protected $builder;
+
     // default parameters value
     protected $parameters = [
         'extends' => '',

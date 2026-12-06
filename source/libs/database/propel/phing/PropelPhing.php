@@ -76,6 +76,9 @@ class PropelPhing
     /** PhingFile that we are using for configuration */
     private $buildFile = null;
 
+    /** Build file name to search for in the parent directories (-find) */
+    private $searchForThis;
+
     /** The build targets */
     private $targets = array();
 

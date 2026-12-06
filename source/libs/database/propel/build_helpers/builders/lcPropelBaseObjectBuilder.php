@@ -540,7 +540,8 @@ class lcPropelBaseObjectBuilder extends PHP5ObjectBuilder
         }
 
         if (strpos(\$format, '%') !== false) {
-            return strftime(\$format, \$dt->format('U'));
+            // strftime() is deprecated since PHP 8.1; kept for its output (locale)
+            return @strftime(\$format, \$dt->format('U'));
         }
 
         return \$dt->format(\$format);

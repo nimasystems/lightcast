@@ -48,6 +48,8 @@ class TargetHandler extends AbstractHandler
      */
     private $configurator;
 
+    private $context;
+
     /**
      * Constructs a new TargetHandler
      *

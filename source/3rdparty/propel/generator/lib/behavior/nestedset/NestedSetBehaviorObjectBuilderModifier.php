@@ -17,6 +17,8 @@
  */
 class NestedSetBehaviorObjectBuilderModifier
 {
+    protected $queryClassname;
+
     protected $behavior, $table, $builder, $objectClassname, $peerClassname;
 
     public function __construct($behavior)

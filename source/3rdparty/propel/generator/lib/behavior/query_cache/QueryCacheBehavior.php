@@ -17,6 +17,8 @@
  */
 class QueryCacheBehavior extends Behavior
 {
+    protected $peerClassname;
+
     // default parameters value
     protected $parameters = [
         'backend' => 'apc',

@@ -16,6 +16,8 @@
  */
 class VersionableBehaviorQueryBuilderModifier
 {
+    protected $queryClassname;
+
     protected $behavior, $table, $builder, $objectClassname, $peerClassname;
 
     public function __construct(VersionableBehavior $behavior)

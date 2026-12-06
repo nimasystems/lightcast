@@ -40,6 +40,11 @@ abstract class PDOTask extends Task
     private $caching = true;
 
     /**
+     * RDBMS version the task runs for (setVersion()).
+     */
+    private $version;
+
+    /**
      * Autocommit flag. Default value is false
      */
     private $autocommit = false;

@@ -55,6 +55,8 @@ class XmlToAppData
      */
     private $schemasTagsStack = [];
 
+    private $firstPass;
+
     /**
      * Creates a new instance for the specified database type.
      *
@@ -352,7 +354,7 @@ class XmlToAppData
 
     protected function isAlreadyParsed($filePath)
     {
-        return isset($this->schemasTagsStack[$filePath]);
+        return isset($this->schemasTagsStack[(string)$filePath]);
     }
 
     /**
@@ -372,20 +374,21 @@ class XmlToAppData
             return;
         }
         // store current schema file path
-        $this->schemasTagsStack[$xmlFile] = [];
+        $this->schemasTagsStack[(string)$xmlFile] = [];
         $this->currentXmlFile = $xmlFile;
 
         $parser = xml_parser_create();
         xml_parser_set_option($parser, XML_OPTION_CASE_FOLDING, 0);
-        xml_set_object($parser, $this);
-        xml_set_element_handler($parser, 'startElement', 'endElement');
+        xml_set_element_handler($parser, [$this, 'startElement'], [$this, 'endElement']);
         if (!xml_parse($parser, $xmlString)) {
             throw new Exception(sprintf("XML error: %s at line %d",
                     xml_error_string(xml_get_error_code($parser)),
                     xml_get_current_line_number($parser))
             );
         }
-        xml_parser_free($parser);
+        if (PHP_VERSION_ID < 80000) {
+            xml_parser_free($parser); // no effect since PHP 8.0, deprecated since 8.5
+        }
 
         array_pop($this->schemasTagsStack);
 
