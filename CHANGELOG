@@ -19,7 +19,7 @@ Fixes (PHP 8):
 
 Upgrade notes:
 - Regenerate the Propel om/ classes of every project. Old generated code calls strftime() directly, which on PHP 8.5 in debug mode throws (deprecation). The regenerated code is valid on 7.4 and on older framework releases.
-- Serialized framework objects are now written in the "O:" (__serialize) format, also on PHP 7.4; old "C:" payloads still load. Clear caches and sessions after upgrading AND after rolling back to an older release: an older release cannot read the new format (file cache and sessions throw, the Redis cache misses).
+- Serialized framework objects are now written in the "O:" (__serialize) format, also on PHP 7.4. After upgrading nothing is needed: old "C:" payloads still load (a cache flush is optional; clearing sessions would only log every user out). After rolling back to an older release, clear caches and sessions: an older release cannot read the new "O:" format (file cache and sessions throw, the Redis cache misses).
 - On PHP 8 outside debug mode, error types excluded by the host's error_reporting() (deprecations included) are ignored instead of thrown. PHP 7.4 behaviour is unchanged.
 - strftime() is still used (deprecated since 8.1, removed in PHP 9): replacing it is a follow-up.
 - From PHP 8.3 a failed assert() in debug mode throws AssertionError only with zend.assertions=1.

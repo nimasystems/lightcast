@@ -4,7 +4,14 @@
  *
  * Before: the raw text was substituted into the YAML, so a value with `: `, ` #` or quotes corrupted it,
  * and an unset variable stayed as the truthy string `env(NAME)` (a check reading it failed open).
+ *
+ * Needs ext-yaml (required by composer.json). Without it lcYamlFileParser falls back to spyc, which returns
+ * 'true' as a string, so the typed-value checks fail (4 on a stock php:8.5-cli image) for that reason alone.
  */
+
+if (!extension_loaded('yaml')) {
+    echo "       note: ext-yaml is not loaded; the spyc fallback returns 'true' as a string, so the typed-value checks below fail\n";
+}
 
 $yml = <<<'YML'
 app:
