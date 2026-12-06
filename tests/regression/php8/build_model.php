@@ -4,7 +4,8 @@
  * fatal error must not stop the suite).
  *
  * Generates models with the Lightcast builders and build properties (lcDatabasesConfigHandler) and the
- * common Propel behaviors, creates the tables in SQLite, uses the generated classes (save, find,
+ * common Propel behaviors (and enum columns, foreign key rules and a validator, as plugin schemas have; a MySQL
+ * sqlType enum is only generated), creates the tables in SQLite, uses the generated classes (save, find,
  * getters with the default date/time formats, update, delete, behaviors), and prints a JSON object:
  * "errors" are the PHP errors, warnings and deprecations raised while generating or using the models,
  * "failures" are wrong results.
@@ -178,7 +179,9 @@ $schema = <<<'XML'
         <column name="starts_at" type="TIME"/>
         <column name="price" type="DECIMAL" size="10" scale="2"/>
         <column name="in_stock" type="BOOLEAN" defaultValue="true"/>
-        <foreign-key foreignTable="lc_author"><reference local="author_id" foreign="id"/></foreign-key>
+        <column name="status" type="ENUM" valueSet="draft, published"/>
+        <foreign-key foreignTable="lc_author" onDelete="CASCADE" onUpdate="RESTRICT"><reference local="author_id" foreign="id"/></foreign-key>
+        <validator column="title"><rule name="required" message="Required Field"/></validator>
         <behavior name="sortable"/>
         <behavior name="soft_delete"/>
     </table>
@@ -215,6 +218,23 @@ spl_autoload_register(function ($class) {
 // (a 2.0 generator limitation, not a PHP 8 issue; no 2.0 host uses Propel behaviors)
 $builder->build(null, null, null, null, ['tablemap', 'peer', 'object', 'query', 'querystub']);
 
+// a MySQL enum given as sqlType, as plugin schemas have: generated only (SQLite can't create it)
+$mysql_schema = <<<'XML'
+<database name="lc_test_mysql" package="models" defaultIdMethod="native" baseClass="lcBasePropelObject" defaultTranslateMethod="$this-&gt;translate">
+    <table name="lc_flag" phpName="LcFlag">
+        <column name="id" type="INTEGER" primaryKey="true" autoIncrement="true"/>
+        <column name="is_enabled" type="CHAR" sqlType="enum('yes','no')" required="true" defaultValue="yes"/>
+    </table>
+</database>
+XML;
+require_once $generator . DS . 'platform' . DS . 'MysqlPlatform.php';
+$mysql_builder = new PropelQuickBuilder();
+$mysql_builder->setPlatform(new MysqlPlatform());
+$mysql_builder->setConfig(new lcTestGeneratorConfig(new MysqlPlatform()));
+$mysql_builder->setSchema($mysql_schema);
+$check('sqlType enum: the value set', ['yes', 'no'], $mysql_builder->getDatabase()->getTable('lc_flag')->getColumn('is_enabled')->getValueSet());
+$check('sqlType enum: classes generated', true, strpos($mysql_builder->getClasses(), 'class BaseLcFlag ') !== false);
+
 $author = new LcAuthor();
 $author->setName('Jane Doe');
 $author->save();
@@ -227,6 +247,7 @@ $book->setTitle('First');
 $book->setPublishedOn('2026-01-02');
 $book->setStartsAt('09:30:00');
 $book->setPrice(12.5);
+$book->setStatus('published');
 $book->save();
 
 $book2 = new LcBook();
@@ -239,6 +260,8 @@ $check('find by column', 'First', $found ? $found->getTitle() : null);
 $check('date getter, default format', '2026-01-02', $found->getPublishedOn());
 $check('date getter, date() format', '02.01.2026', $found->getPublishedOn('d.m.Y'));
 $check('time getter, date() format', '09:30', $found->getStartsAt('H:i'));
+$check('enum (valueSet) column', 'published', $found->getStatus());
+$check('validator from the schema', true, LcBookPeer::getTableMap()->getColumn('title')->hasValidators());
 $check('related object', 'Jane Doe', $found->getLcAuthor()->getName());
 $check('toArray()', 'First', $found->toArray()['Title']);
 $check('sortable: rank', 1, $found->getRank());

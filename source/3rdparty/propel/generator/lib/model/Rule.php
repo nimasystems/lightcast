@@ -154,7 +154,7 @@ class Rule extends XMLElement
      */
     public function getMessage()
     {
-        return str_replace('${value}', $this->getValue(), $this->message);
+        return str_replace('${value}', (string)$this->getValue(), (string)$this->message);
     }
 
     /**
