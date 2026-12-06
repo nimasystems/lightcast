@@ -173,6 +173,7 @@ require ROOT . DS . 'source' . DS . 'libs' . DS . 'exceptions' . DS . 'lcInvalid
 
 // PHPMailer
 require_once ROOT . DS . 'source' . DS . '3rdparty' . DS . 'PHPMailer' . DS . 'src' . DS . 'Exception.php';
+require_once ROOT . DS . 'source' . DS . '3rdparty' . DS . 'PHPMailer' . DS . 'src' . DS . 'OAuthTokenProvider.php';
 require_once ROOT . DS . 'source' . DS . '3rdparty' . DS . 'PHPMailer' . DS . 'src' . DS . 'OAuth.php';
 require_once ROOT . DS . 'source' . DS . '3rdparty' . DS . 'PHPMailer' . DS . 'src' . DS . 'PHPMailer.php';
 require_once ROOT . DS . 'source' . DS . '3rdparty' . DS . 'PHPMailer' . DS . 'src' . DS . 'POP3.php';
