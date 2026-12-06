@@ -503,7 +503,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
 
     public function serialize()
     {
-        return serialize([$this->env]);
+        return serialize($this->__serialize());
     }
 
     /*
@@ -513,7 +513,19 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
 
     public function unserialize($serialized)
     {
-        [$this->env] = unserialize($serialized);
+        $this->__unserialize((array)unserialize($serialized));
+    }
+
+    // used instead of serialize()/unserialize() on PHP 7.4+ (Serializable, kept for payloads in the old
+    // "C:" format, is deprecated since PHP 8.1)
+    public function __serialize(): array
+    {
+        return [$this->env];
+    }
+
+    public function __unserialize(array $data): void
+    {
+        [$this->env] = $data;
     }
 
     /*

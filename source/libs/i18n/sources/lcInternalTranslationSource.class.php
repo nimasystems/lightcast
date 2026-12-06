@@ -29,19 +29,28 @@ class lcInternalTranslationSource extends lcSerializedFileTranslationSource
 
     public function serialize()
     {
-        return
-            serialize(
-                [
-                    $this->translations,
-                ]
-            );
+        return serialize($this->__serialize());
     }
 
     public function unserialize($serialized)
     {
+        $this->__unserialize((array)unserialize($serialized));
+    }
+
+    // used instead of serialize()/unserialize() on PHP 7.4+ (Serializable, kept for payloads in the old
+    // "C:" format and for the translation files, is deprecated since PHP 8.1)
+    public function __serialize(): array
+    {
+        return [
+            $this->translations,
+        ];
+    }
+
+    public function __unserialize(array $data): void
+    {
         list(
             $this->translations
-            ) = unserialize($serialized);
+            ) = $data;
     }
 
     public function getTranslation($original_string)

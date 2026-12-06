@@ -132,17 +132,27 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
 
     public function serialize()
     {
-        $tmp = [
-            $this->config_namespaces,
-            $this->idx,
-        ];
-
-        return serialize($tmp);
+        return serialize($this->__serialize());
     }
 
     public function unserialize($serialized)
     {
-        list($this->config_namespaces, $this->idx) = unserialize($serialized);
+        $this->__unserialize((array)unserialize($serialized));
+    }
+
+    // used instead of serialize()/unserialize() on PHP 7.4+ (Serializable, kept for payloads in the old
+    // "C:" format, is deprecated since PHP 8.1)
+    public function __serialize(): array
+    {
+        return [
+            $this->config_namespaces,
+            $this->idx,
+        ];
+    }
+
+    public function __unserialize(array $data): void
+    {
+        list($this->config_namespaces, $this->idx) = $data;
     }
 
 }
