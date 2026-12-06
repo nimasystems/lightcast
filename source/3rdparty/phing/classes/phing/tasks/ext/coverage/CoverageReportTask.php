@@ -257,14 +257,18 @@ class CoverageReportTask extends Task
                 $statementcount = count(
                     array_filter(
                         $coverageInformation,
-                        create_function('$var', 'return ($var != -2);')
+                        function ($var) {
+                            return ($var != -2);
+                        }
                     )
                 );
 
                 $statementscovered = count(
                     array_filter(
                         $coverageInformation,
-                        create_function('$var', 'return ($var >= 0);')
+                        function ($var) {
+                            return ($var >= 0);
+                        }
                     )
                 );
 
@@ -479,7 +483,7 @@ class CoverageReportTask extends Task
                     if (function_exists('mb_convert_encoding')) {
                         $lines[$i] = mb_convert_encoding($line, 'UTF-8');
                     } else {
-                        $lines[$i] = utf8_encode($line);
+                        $lines[$i] = mb_convert_encoding($line, 'UTF-8', 'ISO-8859-1');
                     }
                 }
             }

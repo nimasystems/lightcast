@@ -141,7 +141,7 @@ class lcSpatialUtils
         $radius_earth = 3959; //miles
 
         //Pick random distance within $distance;
-        $distance = lcg_value() * $radius;
+        $distance = (mt_rand() / mt_getrandmax()) * $radius;
 
         //Convert degrees to radians.
         $centre_rads = array_map('deg2rad', $centre);
@@ -149,7 +149,7 @@ class lcSpatialUtils
         //First suppose our point is the north pole.
         //Find a random point $distance miles away
         $lat_rads = (pi() / 2) - $distance / $radius_earth;
-        $lng_rads = lcg_value() * 2 * pi();
+        $lng_rads = (mt_rand() / mt_getrandmax()) * 2 * pi();
 
 
         //($lat_rads,$lng_rads) is a point on the circle which is
