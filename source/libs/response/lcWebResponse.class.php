@@ -371,7 +371,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
     {
         $cnt = 0;
         $resource = (isset($options['stream_context']) ? $options['stream_context'] : null);
-        $handle = $resource ? fopen($uri, 'r', null, $resource) : fopen($uri, 'r');
+        $handle = $resource ? fopen($uri, 'r', false, $resource) : fopen($uri, 'r');
 
         if ($handle === false) {
             return false;

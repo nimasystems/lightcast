@@ -93,7 +93,7 @@ class lcStrings
 
         foreach ($separators as $sep) {
 
-            if (strstr($locale, $sep)) {
+            if (strstr((string)$locale, $sep)) {
                 $sel_sep = $sep;
                 break;
             }
