@@ -189,7 +189,8 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
      */
     public function unserialize($data)
     {
-        $this->__unserialize((array)unserialize($data));
+        $d = unserialize($data);
+        $this->__unserialize(is_array($d) ? $d : []);
     }
 
     // used instead of serialize()/unserialize() on PHP 7.4+ (Serializable, kept for payloads in the old
@@ -204,7 +205,9 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
 
     public function __unserialize(array $data): void
     {
-        [$this->config_namespaces, $this->idx] = $data;
+        // typed properties: a corrupt or empty payload loads empty
+        $this->config_namespaces = isset($data[0]) && is_array($data[0]) ? $data[0] : [];
+        $this->idx = isset($data[1]) && is_array($data[1]) ? $data[1] : [];
     }
 
 }

@@ -34,7 +34,8 @@ class lcInternalTranslationSource extends lcSerializedFileTranslationSource
 
     public function unserialize($serialized)
     {
-        $this->__unserialize((array)unserialize($serialized));
+        $d = unserialize($serialized);
+        $this->__unserialize(is_array($d) ? $d : []);
     }
 
     // used instead of serialize()/unserialize() on PHP 7.4+ (Serializable, kept for payloads in the old
