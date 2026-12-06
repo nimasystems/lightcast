@@ -97,7 +97,7 @@ class lcInflector
 
     public static function humanize($camelCasedWord)
     {
-        $replace = ucfirst(strtolower(preg_replace('/(?<=\\w)([A-Z])/', ' \\1', $camelCasedWord)));
+        $replace = ucfirst(strtolower(preg_replace('/(?<=\\w)([A-Z])/', ' \\1', (string)$camelCasedWord)));
         $replace = str_replace(['_', '-'], ' ', $replace);
         $replace = trim($replace);
         return $replace;

@@ -16,6 +16,8 @@
  */
 class VersionableBehaviorObjectBuilderModifier
 {
+    protected $queryClassname;
+
     /**
      * @var VersionableBehavior
      */

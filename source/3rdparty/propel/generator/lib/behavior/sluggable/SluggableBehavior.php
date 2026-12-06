@@ -18,6 +18,8 @@
  */
 class SluggableBehavior extends Behavior
 {
+    protected $builder;
+
     // default parameters value
     protected $parameters = [
         'add_cleanup' => 'true',

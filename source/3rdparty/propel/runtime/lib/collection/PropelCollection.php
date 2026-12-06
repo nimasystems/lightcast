@@ -98,7 +98,8 @@ class PropelCollection extends ArrayObject implements Serializable
     #[\ReturnTypeWillChange]
     public function getIterator()
     {
-        $this->iterator = new ArrayIterator($this);
+        // over the collection's own storage, as ArrayIterator($this) was (deprecated since PHP 8.5)
+        $this->iterator = parent::getIterator();
 
         return $this->iterator;
     }

@@ -37,6 +37,7 @@ include_once 'phing/system/io/IOException.php';
  */
 class MoveTask extends CopyTask
 {
+    private $forceOverwrite;
 
     /**
      *

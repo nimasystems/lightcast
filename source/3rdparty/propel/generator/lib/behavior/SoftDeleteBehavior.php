@@ -19,6 +19,8 @@
  */
 class SoftDeleteBehavior extends Behavior
 {
+    protected $builder;
+
     // default parameters value
     protected $parameters = [
         'deleted_column' => 'deleted_at',

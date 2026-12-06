@@ -16,6 +16,8 @@
  */
 class SortableBehaviorQueryBuilderModifier
 {
+    protected $queryClassname;
+
     /**
      * @var SortableBehavior
      */

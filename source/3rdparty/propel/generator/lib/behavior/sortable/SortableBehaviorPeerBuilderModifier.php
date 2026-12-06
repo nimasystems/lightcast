@@ -18,6 +18,8 @@
  */
 class SortableBehaviorPeerBuilderModifier
 {
+    protected $queryClassname;
+
     /**
      * @var SortableBehavior
      */
