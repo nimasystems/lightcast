@@ -57,13 +57,9 @@ class lcPropelConnection extends PropelPDO
     private $cached_query_count = 0;
     private $query_count = 0;
 
-    private $is_php53_or_lower;
-
     public function __construct($dsn, $username = null, $password = null, $driver_options = [])
     {
         parent::__construct($dsn, $username, $password, $driver_options);
-
-        $this->is_php53_or_lower = (version_compare(PHP_VERSION, '5.3.0') <= 0);
     }
 
     public function getLightcastConfiguration(): lcApplicationConfiguration
@@ -513,20 +509,12 @@ class lcPropelConnection extends PropelPDO
         return $this->query_cache_backend->getDbCache($namespace, $cache_key);
     }
 
-    public function query()
+    #[\ReturnTypeWillChange]
+    public function query($statement = null, $fetchMode = null, ...$fetchModeArgs)
     {
         $this->query_count++;
 
-        $args = func_get_args();
-
-        // php 5.3 or lower handles this differently
-        if ($this->is_php53_or_lower) {
-            $return = call_user_func_array([$this, 'parent::query'], $args);
-        } else {
-            $return = call_user_func_array(['parent', 'query'], $args);
-        }
-
-        return $return;
+        return parent::query(...func_get_args());
     }
 
     private function cacheStore($namespace, $cache_key, array $rows, $timeout)
