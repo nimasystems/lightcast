@@ -1044,6 +1044,11 @@ class lcErrorHandler extends lcResidentObj implements iProvidesCapabilities, iEr
             return true;
         }
 
+        // silenced with @: on PHP 8 error_reporting() is then masked to the fatal error types, not 0
+        if (PHP_VERSION_ID >= 80000 && !(error_reporting() & $errno)) {
+            return true;
+        }
+
         throw new lcPHPException($errmsg, $errno, $filename, $linenum, $vars);
     }
 
