@@ -55,6 +55,7 @@ abstract class lcBaseCollection extends lcObj
         parent::__destruct();
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($index)
     {
         return $this->list->offsetGet($index);
@@ -89,6 +90,7 @@ abstract class lcBaseCollection extends lcObj
         $this->list->seek($this->list->key() - 1);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($index)
     {
         return $this->list->offsetExists($index);

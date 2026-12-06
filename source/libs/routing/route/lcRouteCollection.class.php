@@ -69,6 +69,7 @@ class lcRouteCollection extends lcBaseCollection implements ArrayAccess
         return null;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($name)
     {
         $this->first();
@@ -87,6 +88,7 @@ class lcRouteCollection extends lcBaseCollection implements ArrayAccess
         return false;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($name)
     {
         $this->first();
@@ -105,11 +107,13 @@ class lcRouteCollection extends lcBaseCollection implements ArrayAccess
         return null;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($name, $value)
     {
         throw new lcUnsupportedException('Cannot change collection params');
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($name)
     {
         throw new lcUnsupportedException('Cannot change collection params');

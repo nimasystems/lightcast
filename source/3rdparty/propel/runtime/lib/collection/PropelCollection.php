@@ -392,6 +392,7 @@ class PropelCollection extends ArrayObject implements Serializable
     /**
      * @return string
      */
+    #[\ReturnTypeWillChange]
     public function serialize()
     {
         $repr = [
@@ -407,6 +408,7 @@ class PropelCollection extends ArrayObject implements Serializable
      *
      * @return void
      */
+    #[\ReturnTypeWillChange]
     public function unserialize($data)
     {
         $repr = unserialize($data);

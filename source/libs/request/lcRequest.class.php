@@ -320,6 +320,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
         return $env[$str];
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($name)
     {
         if ($this->call_style == lcController::CALL_STYLE_REQRESP) {
@@ -337,6 +338,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
         $this->call_style = $call_style;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($name)
     {
         if ($this->call_style == lcController::CALL_STYLE_REQRESP) {
@@ -386,6 +388,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
      * Checks if Request has a parameter by its name
     */
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($name, $value)
     {
         throw new lcUnsupportedException('Changing env variables is not supported');
@@ -395,6 +398,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
      * sets the default request vars - before clearing globals
     */
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($name)
     {
         throw new lcUnsupportedException('Changing env variables is not supported');

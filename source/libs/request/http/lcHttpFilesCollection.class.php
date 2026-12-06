@@ -30,6 +30,7 @@ class lcHttpFilesCollection extends lcBaseCollection implements ArrayAccess
         parent::appendColl($file);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
         $this->set($value, $offset);
@@ -40,6 +41,7 @@ class lcHttpFilesCollection extends lcBaseCollection implements ArrayAccess
         parent::offsetSetColl($offset, $value);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($index)
     {
         parent::offsetUnset($index);

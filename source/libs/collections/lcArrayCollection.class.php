@@ -87,6 +87,7 @@ class lcArrayCollection extends lcBaseCollection implements ArrayAccess
         $this->append($key, $value);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($name)
     {
         return $this->get($name) ? true : false;
@@ -101,16 +102,19 @@ class lcArrayCollection extends lcBaseCollection implements ArrayAccess
         return $this->current()->getValue();
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($name)
     {
         return $this->get($name);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($name, $value)
     {
         $this->set($name, $value);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($name)
     {
         $this->delete($name);

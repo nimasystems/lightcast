@@ -257,6 +257,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
         return $this->configuration;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($name)
     {
         return $this->has($name);
@@ -269,6 +270,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
 
     // @codingStandardsIgnoreStart
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($name)
     {
         return $this->get($name);
@@ -300,6 +302,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
         return $value;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($name, $value)
     {
         return $this->set($name, $value);
@@ -327,6 +330,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
         return null;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($name)
     {
         return $this->remove($name);

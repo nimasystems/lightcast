@@ -86,6 +86,7 @@ class DocBlox_Parallel_Manager extends ArrayObject
      * @see DocBlox_Parallel_Manager::execute()
      *
      */
+    #[\ReturnTypeWillChange]
     public function offsetSet($index, $newval)
     {
         if (!$newval instanceof DocBlox_Parallel_Worker) {

@@ -34,6 +34,7 @@ class IterableFileSet
     /**
      * @return Iterator
      */
+    #[\ReturnTypeWillChange]
     public function getIterator()
     {
         return new ArrayIterator($this->getFiles());
