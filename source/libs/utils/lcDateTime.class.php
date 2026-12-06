@@ -31,7 +31,8 @@ class lcDateTime
             throw new lcSystemException('PHP module iconv is not available');
         }
 
-        return strftime($format, $timestamp);
+        // strftime() is deprecated since PHP 8.1; kept for its output (locale)
+        return @strftime($format, $timestamp);
     }
 
     public static function utcTimeZone()

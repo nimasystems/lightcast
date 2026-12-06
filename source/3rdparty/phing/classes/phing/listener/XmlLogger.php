@@ -301,7 +301,7 @@ class XmlLogger implements BuildLogger
         if (function_exists('mb_convert_encoding')) {
             $messageConverted = mb_convert_encoding($event->getMessage(), 'UTF-8');
         } else {
-            $messageConverted = utf8_encode($event->getMessage());
+            $messageConverted = mb_convert_encoding($event->getMessage(), 'UTF-8', 'ISO-8859-1');
         }
 
         $messageText = $this->doc->createCDATASection($messageConverted);
