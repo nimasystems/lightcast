@@ -154,7 +154,8 @@ class PropelOnDemandCollection extends PropelCollection
         throw new PropelException('The On Demand Collection is read only');
     }
 
-    public function asort()
+    #[\ReturnTypeWillChange]
+    public function asort($flags = SORT_REGULAR)
     {
         throw new PropelException('The On Demand Collection is read only');
     }
@@ -177,7 +178,8 @@ class PropelOnDemandCollection extends PropelCollection
         throw new PropelException('The On Demand Collection does not allow access by offset');
     }
 
-    public function ksort()
+    #[\ReturnTypeWillChange]
+    public function ksort($flags = SORT_REGULAR)
     {
         throw new PropelException('The On Demand Collection is read only');
     }
