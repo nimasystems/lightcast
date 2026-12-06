@@ -1,6 +1,6 @@
 # Lightcast PHP MVC Framework
 
-**Version:** 1.5.3 | **License:** GPL-3.0-or-later | **Requires:** PHP 5.6+
+**Version:** 1.5.3 | **License:** GPL-3.0-or-later | **Requires:** PHP 7.4+ (tested on 7.4 and 8.5)
 
 Lightcast is a full-stack PHP MVC framework developed by [Nimasystems Ltd](https://www.nimasystems.com) for building enterprise-grade web applications, console tools, and web services from a single, unified codebase.
 

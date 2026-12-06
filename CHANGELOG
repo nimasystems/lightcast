@@ -1,5 +1,26 @@
 LIGHTCAST CHANGELOG:
 
+1.5.36 /2026-12-06/
+
+Runs on PHP 7.4-8.5 (CI tests both ends; hosts on either work from the same release).
+
+Fixes (PHP 8):
+- Return types of the internal interfaces (ArrayAccess, Iterator, Countable ...) declared with #[\ReturnTypeWillChange]; null no longer passed to internal functions (lcUnicode, request HTTP_BASE and others).
+- Serializable classes (lcRequest, lcWebRequest, lcConfigurationHolder, lcValidatorFailure, lcInternalTranslationSource) get __serialize()/__unserialize(); a corrupt (non-array) payload loads empty instead of [false].
+- Removed and deprecated functions replaced: utf8_encode()/utf8_decode(), lcg_value(), each(), create_function(), xml_set_object(), xml_parser_free(). lcDateTime::strftime() keeps the strftime() output (locale included) without the 8.1 deprecation.
+- Error handling: an error whose type error_reporting() excludes is ignored on PHP 8 (an "@" no longer turns every silenced warning into an lcPHPException); error_reporting and assertion setup work on PHP 8.
+- Vendored Propel and Phing: PropelPDO::query() and lcPropelConnection::query() signatures, implode() argument order (fatal on PHP 8 for composite primary keys), declared properties instead of dynamic ones (8.2), explicit nullable parameters, no ArrayIterator over an object (8.5). Model generation and the generated om/ classes run without errors or deprecations on 7.4 and 8.5.
+- Vendored PHPMailer updated 6.1.4 -> 6.12.0 (no local patches in the old copy); boot/bootstrap.php also loads OAuthTokenProvider.php, which the new OAuth.php needs.
+- composer.json: symfony/dotenv ^5.2 || ^6.0 || ^7.0 || ^8.0 and paragonie/halite ^4 || ^5 (PHP 7.4 resolves 5.4 and 4.9, PHP 8.5 resolves 8.2 and 5.2; the encrypted env format is the same).
+- Tests: every fix has a regression check under tests/regression; 440 checks on 7.4, 433 on 8.5.
+
+Upgrade notes:
+- Regenerate the Propel om/ classes of every project. Old generated code calls strftime() directly, which on PHP 8.5 in debug mode throws (deprecation). The regenerated code is valid on 7.4 and on older framework releases.
+- Serialized framework objects are now written in the "O:" (__serialize) format, also on PHP 7.4; old "C:" payloads still load. Clear caches and sessions after upgrading AND after rolling back to an older release: an older release cannot read the new format (file cache and sessions throw, the Redis cache misses).
+- On PHP 8 outside debug mode, error types excluded by the host's error_reporting() (deprecations included) are ignored instead of thrown. PHP 7.4 behaviour is unchanged.
+- strftime() is still used (deprecated since 8.1, removed in PHP 9): replacing it is a follow-up.
+- From PHP 8.3 a failed assert() in debug mode throws AssertionError only with zend.assertions=1.
+
 1.5.35 /2026-12-05/
 
 Security:
