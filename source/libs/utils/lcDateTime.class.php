@@ -31,8 +31,9 @@ class lcDateTime
             throw new lcSystemException('PHP module iconv is not available');
         }
 
-        // strftime() is deprecated since PHP 8.1; kept for its output (locale)
-        return @strftime($format, $timestamp);
+        // strftime() is deprecated since PHP 8.1; kept for its output (locale). The "@" is only for that
+        // deprecation: before 8.1 a bad argument must still warn.
+        return PHP_VERSION_ID >= 80100 ? @strftime($format, $timestamp) : strftime($format, $timestamp);
     }
 
     public static function utcTimeZone()
