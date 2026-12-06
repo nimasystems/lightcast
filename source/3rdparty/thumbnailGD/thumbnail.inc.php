@@ -760,7 +760,7 @@ class LightcastThumbnail extends Thumbnail
         return true;
     }
 
-    public function cropResizePositioned($startX = 0, $startY = 0, $startWidth, $startHeight, $endWidth, $endHeight)
+    public function cropResizePositioned($startX, $startY, $startWidth, $startHeight, $endWidth, $endHeight)
     {
         # check dimensions
         if (
