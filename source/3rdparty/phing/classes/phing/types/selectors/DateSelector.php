@@ -162,7 +162,7 @@ private $seconds = -1;
      */
     public function setCheckdirs($includeDirs)
     {
-        $this->includeDirs = (boolean)$includeDirs;
+        $this->includeDirs = (bool)$includeDirs;
     }
 
     /**

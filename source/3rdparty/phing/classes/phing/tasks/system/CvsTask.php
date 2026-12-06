@@ -529,7 +529,7 @@ class CvsTask extends Task
      */
     public function setNoexec($ne)
     {
-        $this->noexec = (boolean)$ne;
+        $this->noexec = (bool)$ne;
     }
 
     /**
@@ -540,7 +540,7 @@ class CvsTask extends Task
      */
     public function setFailOnError($failOnError)
     {
-        $this->failOnError = (boolean)$failOnError;
+        $this->failOnError = (bool)$failOnError;
     }
 
     /**

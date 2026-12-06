@@ -184,7 +184,7 @@ abstract class lcBaseController extends lcAppObj implements iProvidesCapabilitie
         return $this->view;
     }
 
-    public function setView(lcView $view = null)
+    public function setView(?lcView $view = null)
     {
         $this->setViewRenderType($view ? lcBaseController::RENDER_VIEW : lcBaseController::RENDER_NONE);
 
@@ -251,7 +251,7 @@ abstract class lcBaseController extends lcAppObj implements iProvidesCapabilitie
         return $this->view_filter_chain;
     }
 
-    public function setViewFilterChain(lcViewFilterChain $view_filter_chain = null)
+    public function setViewFilterChain(?lcViewFilterChain $view_filter_chain = null)
     {
         $this->view_filter_chain = $view_filter_chain;
     }
@@ -415,7 +415,7 @@ abstract class lcBaseController extends lcAppObj implements iProvidesCapabilitie
         return $is_valid;
     }
 
-    protected function validateData(array $config, array &$failed_validations = null)
+    protected function validateData(array $config, ?array &$failed_validations = null)
     {
         if (!$config) {
             return false;
@@ -821,7 +821,7 @@ abstract class lcBaseController extends lcAppObj implements iProvidesCapabilitie
         return $plugin;
     }
 
-    protected function createNotFoundException($message = 'Not Found', Exception $previous_exception = null)
+    protected function createNotFoundException($message = 'Not Found', ?Exception $previous_exception = null)
     {
         return new lcNotAvailableException($message, null, $previous_exception);
     }

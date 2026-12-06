@@ -268,7 +268,7 @@ class EchoProperties extends Task
      * @param int $level
      * @throws BuildException
      */
-    private function failOnErrorAction(Exception $exception = null, $message = '', $level = Project::MSG_INFO)
+    private function failOnErrorAction(?Exception $exception = null, $message = '', $level = Project::MSG_INFO)
     {
         if ($this->failonerror) {
             throw new BuildException(

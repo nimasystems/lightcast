@@ -74,7 +74,7 @@ class GrowlNotifyTask extends Task
      *
      * @param Net_Growl $growl (optional) mock instance
      */
-    public function __construct(Net_Growl $growl = null)
+    public function __construct(?Net_Growl $growl = null)
     {
         $this->growl = $growl;
     }

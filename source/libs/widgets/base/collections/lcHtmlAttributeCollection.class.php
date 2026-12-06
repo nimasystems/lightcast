@@ -28,7 +28,7 @@ class lcHtmlAttributeCollection implements ArrayAccess, iAsHTML
     protected $always_added_attribs;
     protected $attributes;
 
-    public function __construct(array $attributes = null)
+    public function __construct(?array $attributes = null)
     {
         $this->attributes = isset($attributes) ?
             $attributes :

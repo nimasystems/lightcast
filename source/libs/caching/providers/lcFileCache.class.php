@@ -369,7 +369,7 @@ class lcFileCache extends lcCacheStore
         return $this->read($key, self::READ_DATA);
     }
 
-    public function set($key, $value = null, array $options = null)
+    public function set($key, $value = null, ?array $options = null)
     {
         return $this->write($key, $value, self::WRITE_DATA,
             isset($options['lifetime']) ? $options['lifetime'] : null);

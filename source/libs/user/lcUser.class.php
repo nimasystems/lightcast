@@ -89,7 +89,7 @@ abstract class lcUser extends lcResidentObj implements iProvidesCapabilities, Ar
         return $this->attributes;
     }
 
-    public function setAttributes(array $attributes = null)
+    public function setAttributes(?array $attributes = null)
     {
         $this->attributes = isset($attributes) ? $attributes : [];
     }

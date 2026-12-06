@@ -165,7 +165,7 @@ class PregEngine implements RegexpEngine
      */
     public function setIgnoreCase($bit)
     {
-        $this->ignoreCase = (boolean)$bit;
+        $this->ignoreCase = (bool)$bit;
     }
 
     /**

@@ -122,7 +122,7 @@ class lcHTMLTemplateView extends lcHTMLView implements ArrayAccess, iDebuggable,
 
     // left here for compatibility
 
-    public function setParams(array $params = null)
+    public function setParams(?array $params = null)
     {
         $this->params->setParams($params);
         return $this;

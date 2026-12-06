@@ -29,7 +29,7 @@ class lcComponentLocator
     const WEB_SERVICE_CLASS_PREFIX = 'ws';
     const TASK_CLASS_PREFIX = 't';
 
-    public static function getProjectApplicationsInPath($path, array $options = null)
+    public static function getProjectApplicationsInPath($path, ?array $options = null)
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -60,7 +60,7 @@ class lcComponentLocator
         ];
     }
 
-    public static function getPluginsInPath($path, array $options = null)
+    public static function getPluginsInPath($path, ?array $options = null)
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -99,7 +99,7 @@ class lcComponentLocator
         ];
     }
 
-    public static function getControllerComponentsInPath($path, array $options = null)
+    public static function getControllerComponentsInPath($path, ?array $options = null)
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -142,7 +142,7 @@ class lcComponentLocator
         ];
     }
 
-    public static function getActionFormsInPath($path, array $options = null)
+    public static function getActionFormsInPath($path, ?array $options = null)
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -185,7 +185,7 @@ class lcComponentLocator
         ];
     }
 
-    public static function getControllerModulesInPath($path, array $options = null)
+    public static function getControllerModulesInPath($path, ?array $options = null)
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -228,7 +228,7 @@ class lcComponentLocator
         ];
     }
 
-    public static function getControllerWebServicesInPath($path, array $options = null)
+    public static function getControllerWebServicesInPath($path, ?array $options = null)
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -280,7 +280,7 @@ class lcComponentLocator
         ];
     }
 
-    public static function getControllerTasksInPath($path, array $options = null)
+    public static function getControllerTasksInPath($path, ?array $options = null)
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');

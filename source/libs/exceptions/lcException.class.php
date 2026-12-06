@@ -45,7 +45,7 @@ class lcException extends Exception implements iDomainException
      */
     protected $options;
 
-    public function __construct($message = null, $code = null, Exception $cause = null, $extra_data = null, $domain = null)
+    public function __construct($message = null, $code = null, ?Exception $cause = null, $extra_data = null, $domain = null)
     {
         $message = $message ? $message : '';
         $code = $code ? $code : 0;

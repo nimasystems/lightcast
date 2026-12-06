@@ -156,7 +156,7 @@ class lcCurl extends lcObj
         $this->referer = $referer;
     }
 
-    public function setPost(array $post_fields = null)
+    public function setPost(?array $post_fields = null)
     {
         $this->post = true;
         $this->post_fields = isset($post_fields) ? $post_fields : [];

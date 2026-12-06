@@ -36,7 +36,7 @@ abstract class lcWebBaseController extends lcController
 
     private $last_redirect_url;
 
-    public function generateUrl(array $params = null, $route = null, $absolute_url = false)
+    public function generateUrl(?array $params = null, $route = null, $absolute_url = false)
     {
         $router = $this->routing;
 

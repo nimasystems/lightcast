@@ -571,7 +571,7 @@ class PhingFile
         $fs = FileSystem::getFileSystem();
 
         if ($fs->checkAccess($this)) {
-            return (boolean)@is_link($this->getAbsolutePath()) || @is_readable($this->getAbsolutePath());
+            return (bool)@is_link($this->getAbsolutePath()) || @is_readable($this->getAbsolutePath());
         }
 
         return false;

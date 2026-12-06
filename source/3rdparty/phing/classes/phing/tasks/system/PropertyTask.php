@@ -71,7 +71,7 @@ class PropertyTask extends Task
     /**
      * @param FileParserFactoryInterface $fileParserFactory
      */
-    public function __construct(FileParserFactoryInterface $fileParserFactory = null)
+    public function __construct(?FileParserFactoryInterface $fileParserFactory = null)
     {
         $this->fileParserFactory = $fileParserFactory != null ? $fileParserFactory : new FileParserFactory();
     }
@@ -217,7 +217,7 @@ class PropertyTask extends Task
      */
     public function setUserProperty($v)
     {
-        $this->userProperty = (boolean)$v;
+        $this->userProperty = (bool)$v;
     }
 
     /**
@@ -233,7 +233,7 @@ class PropertyTask extends Task
      */
     public function setOverride($v)
     {
-        $this->override = (boolean)$v;
+        $this->override = (bool)$v;
     }
 
     /**

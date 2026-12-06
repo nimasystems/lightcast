@@ -265,7 +265,7 @@ class lcPropelConnection extends PropelPDO
         return parent::prepare($sql, $driver_options);
     }
 
-    public function setQueryCacheBacked(iDatabaseCacheProvider $query_cache_backend = null)
+    public function setQueryCacheBacked(?iDatabaseCacheProvider $query_cache_backend = null)
     {
         $this->query_cache_backend = $query_cache_backend;
     }
@@ -324,7 +324,7 @@ class lcPropelConnection extends PropelPDO
      * @see       self::setLogger()
      *
      */
-    public function log($msg, $level = null, $methodName = null, array $debugSnapshot = null)
+    public function log($msg, $level = null, $methodName = null, ?array $debugSnapshot = null)
     {
         // If logging has been specifically disabled, this method won't do anything
         if (!$this->getLoggingConfig('enabled', true)) {

@@ -29,7 +29,7 @@ interface iDatabaseWithCache
 
     public function getIsCacheEnabled();
 
-    public function setDatabaseCache(iDatabaseCacheProvider $cache_storage = null);
+    public function setDatabaseCache(?iDatabaseCacheProvider $cache_storage = null);
 
     public function getDatabaseCache();
 }

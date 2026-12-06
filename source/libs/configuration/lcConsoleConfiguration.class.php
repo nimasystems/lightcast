@@ -25,7 +25,7 @@ class lcConsoleConfiguration extends lcApplicationConfiguration
 {
     const DEFAULT_APP_NAME = 'console';
 
-    public function __construct($project_dir = null, lcProjectConfiguration $project_configuration = null)
+    public function __construct($project_dir = null, ?lcProjectConfiguration $project_configuration = null)
     {
         if (!$project_dir) {
             throw new lcInvalidArgumentException('Invalid project dir');

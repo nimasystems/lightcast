@@ -117,7 +117,7 @@ class lcClassAutoloader extends lcSysObj implements iCacheable
         return $this->registered_classes;
     }
 
-    public function setRegisteredClasses(array $registered_classes = null)
+    public function setRegisteredClasses(?array $registered_classes = null)
     {
         $this->registered_classes = $registered_classes;
     }

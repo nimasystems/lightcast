@@ -23,7 +23,7 @@
 
 class lcArrays
 {
-    public static function filterNum(array $array = null)
+    public static function filterNum(?array $array = null)
     {
         if (!$array) {
             return $array;
@@ -190,7 +190,7 @@ class lcArrays
     }
 
     public static function arrayToString(/** @noinspection PhpUnusedParameterInspection */
-        array $arr = null)
+        ?array $arr = null)
     {
         // TODO - Bug - memory exhaust
         return '';

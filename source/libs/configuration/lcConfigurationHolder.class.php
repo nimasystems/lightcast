@@ -62,7 +62,7 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
         return true;
     }
 
-    public function setNamespace($namespace, array $values = null)
+    public function setNamespace($namespace, ?array $values = null)
     {
         $this->config_namespaces[$namespace] = $values ? $values : [];
 

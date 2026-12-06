@@ -28,14 +28,14 @@ class lcDataObj extends lcObj implements ArrayAccess, JsonSerializable
      */
     protected $data;
 
-    public function __construct(array $data = null)
+    public function __construct(?array $data = null)
     {
         parent::__construct();
 
         $this->setData($data);
     }
 
-    public function __call($method, array $params = null): ?bool
+    public function __call($method, ?array $params = null): ?bool
     {
         $sub = substr($method, 0, 3);
 

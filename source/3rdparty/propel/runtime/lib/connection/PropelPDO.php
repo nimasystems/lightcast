@@ -284,7 +284,7 @@ class PropelPDO extends PDO
      * @see       self::setLogger()
      *
      */
-    public function log($msg, $level = null, $methodName = null, array $debugSnapshot = null)
+    public function log($msg, $level = null, $methodName = null, ?array $debugSnapshot = null)
     {
         // If logging has been specifically disabled, this method won't do anything
         if (!$this->getLoggingConfig('enabled', true)) {

@@ -267,7 +267,7 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
         parent::shutdown();
     }
 
-    public function getCustomRequestClone(array $get = null, array $post = null, array $user_params = null, array $cookies = null, array $files = null)
+    public function getCustomRequestClone(?array $get = null, ?array $post = null, ?array $user_params = null, ?array $cookies = null, ?array $files = null)
     {
         $reqc = clone $this;
         $reqc->setGetVars($get);
@@ -277,27 +277,27 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
         return $reqc;
     }
 
-    public function setGetVars(array $vars = null)
+    public function setGetVars(?array $vars = null)
     {
         $this->get_params = new lcArrayCollection($vars);
     }
 
-    public function setPostVars(array $vars = null)
+    public function setPostVars(?array $vars = null)
     {
         $this->post_params = new lcArrayCollection($vars);
     }
 
-    public function setParamVars(array $vars = null)
+    public function setParamVars(?array $vars = null)
     {
         $this->params = new lcArrayCollection($vars);
     }
 
-    public function setPutVars(array $vars = null)
+    public function setPutVars(?array $vars = null)
     {
         $this->put_params = new lcArrayCollection($vars);
     }
 
-    public function setDeleteVars(array $vars = null)
+    public function setDeleteVars(?array $vars = null)
     {
         $this->delete_params = new lcArrayCollection($vars);
     }

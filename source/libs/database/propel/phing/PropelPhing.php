@@ -171,7 +171,7 @@ class PropelPhing
      * @return bool
      * @throws Exception - if there is an error during build
      */
-    public static function start($args, array $additionalUserProperties = null)
+    public static function start($args, ?array $additionalUserProperties = null)
     {
         $m = new Phing();
         $m->execute($args);

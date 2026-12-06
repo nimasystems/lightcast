@@ -57,7 +57,7 @@ class lcFrontConsoleController extends lcFrontController
         return $tmp;
     }
 
-    protected function shouldDispatch($controller_name, $action_name, array $params = null)
+    protected function shouldDispatch($controller_name, $action_name, ?array $params = null)
     {
         // handler called just before dispatching by front controller
         if (isset($params['help']) || ($controller_name && !$action_name)) {

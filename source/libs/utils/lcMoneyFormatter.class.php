@@ -30,7 +30,7 @@ class lcMoneyFormatter
         return number_format($number, 0, ',', ' ');
     }
 
-    public static function standartOutput($value, array $options = null)
+    public static function standartOutput($value, ?array $options = null)
     {
         if (!$value) {
             return $value;

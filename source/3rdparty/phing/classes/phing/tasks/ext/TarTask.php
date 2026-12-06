@@ -130,7 +130,7 @@ class TarTask extends MatchingTask
      */
     public function setIncludeEmptyDirs($bool)
     {
-        $this->includeEmpty = (boolean)$bool;
+        $this->includeEmpty = (bool)$bool;
     }
 
     /**
@@ -512,6 +512,6 @@ class TarFileSet extends FileSet
      */
     public function setPreserveLeadingSlashes($b)
     {
-        $this->preserveLeadingSlashes = (boolean)$b;
+        $this->preserveLeadingSlashes = (bool)$b;
     }
 }

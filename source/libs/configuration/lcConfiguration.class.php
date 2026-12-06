@@ -232,7 +232,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
         return $this->environments;
     }
 
-    public function setEnvironments(array $environments = null)
+    public function setEnvironments(?array $environments = null)
     {
         $this->environments = $environments;
     }

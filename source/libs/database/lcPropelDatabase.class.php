@@ -167,7 +167,7 @@ class lcPropelDatabase extends lcDatabase implements iDebuggable, iDatabaseWithC
         return $this->db_cache;
     }
 
-    public function setDatabaseCache(iDatabaseCacheProvider $cache_storage = null)
+    public function setDatabaseCache(?iDatabaseCacheProvider $cache_storage = null)
     {
         $this->db_cache = $cache_storage;
 
@@ -176,7 +176,7 @@ class lcPropelDatabase extends lcDatabase implements iDebuggable, iDatabaseWithC
         }
     }
 
-    public function setPropelLogger(lcPropelLogger $logger = null)
+    public function setPropelLogger(?lcPropelLogger $logger = null)
     {
         $this->propel_logger = $logger;
 

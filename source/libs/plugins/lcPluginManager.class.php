@@ -169,7 +169,7 @@ class lcPluginManager extends lcSysObj implements iCacheable, iDebuggable, iEven
         return $this->system_component_factory;
     }
 
-    public function setSystemComponentFactory(lcSystemComponentFactory $component_factory = null)
+    public function setSystemComponentFactory(?lcSystemComponentFactory $component_factory = null)
     {
         $this->system_component_factory = $component_factory;
     }
@@ -539,7 +539,7 @@ class lcPluginManager extends lcSysObj implements iCacheable, iDebuggable, iEven
         return null;
     }
 
-    public function willSendNotification(lcEventDispatcher $event_dispatcher, lcEvent $event, lcObj $invoker = null)
+    public function willSendNotification(lcEventDispatcher $event_dispatcher, lcEvent $event, ?lcObj $invoker = null)
     {
         // boot autostart plugins which are based on events
         if (isset($this->plugin_autostart_events[$event->event_name])) {
@@ -831,7 +831,7 @@ class lcPluginManager extends lcSysObj implements iCacheable, iDebuggable, iEven
         }
     }
 
-    public function willFilterValue(lcEventDispatcher $event_dispatcher, lcEvent $event, $value, lcObj $invoker = null)
+    public function willFilterValue(lcEventDispatcher $event_dispatcher, lcEvent $event, $value, ?lcObj $invoker = null)
     {
         // boot autostart plugins which are based on events
         if (isset($this->plugin_autostart_events[$event->event_name])) {
@@ -844,7 +844,7 @@ class lcPluginManager extends lcSysObj implements iCacheable, iDebuggable, iEven
         return $this->app_context;
     }
 
-    public function setAppContext(lcApp $app_context = null)
+    public function setAppContext(?lcApp $app_context = null)
     {
         $this->app_context = $app_context;
     }
@@ -854,7 +854,7 @@ class lcPluginManager extends lcSysObj implements iCacheable, iDebuggable, iEven
         return $this->database_model_manager;
     }
 
-    public function setDatabaseModelManager(lcDatabaseModelManager $database_model_manager = null)
+    public function setDatabaseModelManager(?lcDatabaseModelManager $database_model_manager = null)
     {
         $this->database_model_manager = $database_model_manager;
     }
@@ -963,7 +963,7 @@ class lcPluginManager extends lcSysObj implements iCacheable, iDebuggable, iEven
         unset($plugin);
     }
 
-    private function renderIncludedStylesheets(lcPlugin $plugin, array $included_stylesheets, lcWebResponse $response, array $options = null)
+    private function renderIncludedStylesheets(lcPlugin $plugin, array $included_stylesheets, lcWebResponse $response, ?array $options = null)
     {
         $assets_webpath = isset($options['assets_webpath']) ? $options['assets_webpath'] : null;
 
@@ -979,7 +979,7 @@ class lcPluginManager extends lcSysObj implements iCacheable, iDebuggable, iEven
         }
     }
 
-    private function renderIncludedJavascript(lcPlugin $plugin, array $included_javascripts, lcWebResponse $response, array $options = null)
+    private function renderIncludedJavascript(lcPlugin $plugin, array $included_javascripts, lcWebResponse $response, ?array $options = null)
     {
         $assets_webpath = isset($options['assets_webpath']) ? $options['assets_webpath'] : null;
 

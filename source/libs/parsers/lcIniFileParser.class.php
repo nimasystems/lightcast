@@ -42,7 +42,7 @@ class lcIniFileParser extends lcFileParser
         return $content;
     }
 
-    public function parse(array $options = null)
+    public function parse(?array $options = null)
     {
         $filename = $this->filename;
 
@@ -90,7 +90,7 @@ class lcIniFileParser extends lcFileParser
         return $vals;
     }
 
-    public function writeData($data, array $options = null): bool
+    public function writeData($data, ?array $options = null): bool
     {
         $data = is_array($data) ? $data : null;
 

@@ -99,7 +99,7 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
      * @param null $tag
      * @return $this
      */
-    protected function includeJavascript($src, array $options = null, $tag = null)
+    protected function includeJavascript($src, ?array $options = null, $tag = null)
     {
         $tag = $tag ?: 'js_' . $this->getRandomIdentifier();
         $this->included_javascripts[$tag] = [
@@ -109,7 +109,7 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
         return $this;
     }
 
-    protected function includeStylesheet($src, array $options = null, $tag = null)
+    protected function includeStylesheet($src, ?array $options = null, $tag = null)
     {
         $tag = $tag ?: 'css_' . $this->getRandomIdentifier();
         $this->included_stylesheets[$tag] = [
@@ -610,13 +610,13 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
         return $this->action_result;
     }
 
-    protected function classMethodForAction($action_name, array $action_params = null)
+    protected function classMethodForAction($action_name, ?array $action_params = null)
     {
         $action_type = isset($action_params['type']) ? (string)$action_params['type'] : lcController::TYPE_ACTION;
         return $action_type . ucfirst(lcInflector::camelize($action_name));
     }
 
-    protected function actionExists($action_name, array $action_params = null)
+    protected function actionExists($action_name, ?array $action_params = null)
     {
         /*
          * We need to make this call with both is_callable, method_exists
@@ -748,7 +748,7 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
         }
     }
 
-    private function renderIncludedStylesheets(array $included_stylesheets, lcWebResponse $response, lcPlugin $parent_plugin = null)
+    private function renderIncludedStylesheets(array $included_stylesheets, lcWebResponse $response, ?lcPlugin $parent_plugin = null)
     {
         $assets_webpath = $parent_plugin ? $parent_plugin->getAssetsWebPath('css') : null;
 
@@ -763,7 +763,7 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
         }
     }
 
-    private function renderIncludedJavascript(array $included_javascripts, lcWebResponse $response, lcPlugin $parent_plugin = null)
+    private function renderIncludedJavascript(array $included_javascripts, lcWebResponse $response, ?lcPlugin $parent_plugin = null)
     {
         $assets_webpath = $parent_plugin ? $parent_plugin->getAssetsWebPath('js') : null;
 

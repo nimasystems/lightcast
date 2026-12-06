@@ -256,7 +256,7 @@ abstract class lcSysObj extends lcObj implements iLoggable, iI18nProvider
         return $this->parent_plugin;
     }
 
-    public function setParentPlugin(lcPlugin $parent_plugin = null)
+    public function setParentPlugin(?lcPlugin $parent_plugin = null)
     {
         $this->parent_plugin = $parent_plugin;
 
@@ -295,7 +295,7 @@ abstract class lcSysObj extends lcObj implements iLoggable, iI18nProvider
         return $this->i18n;
     }
 
-    public function setI18n(lcI18n $i18n = null)
+    public function setI18n(?lcI18n $i18n = null)
     {
         $this->i18n = $i18n;
     }
@@ -342,7 +342,7 @@ abstract class lcSysObj extends lcObj implements iLoggable, iI18nProvider
         return $this->logger;
     }
 
-    public function setLogger(lcLogger $logger = null)
+    public function setLogger(?lcLogger $logger = null)
     {
         $this->logger = $logger;
     }

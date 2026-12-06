@@ -161,7 +161,7 @@ abstract class lcWebServiceController extends lcWebBaseController implements iPl
         return $this->validateSet($data, $request_data);
     }
 
-    protected function renderSuccess(array $data = null)
+    protected function renderSuccess(?array $data = null)
     {
         $this->renderRaw(json_encode(['data' => $data]), 'application/json');
     }
@@ -276,13 +276,13 @@ abstract class lcWebServiceController extends lcWebBaseController implements iPl
         return $this->action_result;
     }
 
-    protected function classMethodForAction($action_name, array $action_params = null)
+    protected function classMethodForAction($action_name, ?array $action_params = null)
     {
         $action_type = isset($action_params['type']) ? (string)$action_params['type'] : lcController::TYPE_ACTION;
         return $action_type . ucfirst(lcInflector::camelize($action_name));
     }
 
-    protected function actionExists($action_name, array $action_params = null)
+    protected function actionExists($action_name, ?array $action_params = null)
     {
         /*
          * We need to make this call with both is_callable, method_exists
@@ -324,7 +324,7 @@ abstract class lcWebServiceController extends lcWebBaseController implements iPl
         return $view;
     }
 
-    protected function forwardToAction($parent_controller, $action_name, array $custom_params = null, $controller = null)
+    protected function forwardToAction($parent_controller, $action_name, ?array $custom_params = null, $controller = null)
     {
         // custom handling of exceptions in web service mode
         try {

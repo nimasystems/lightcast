@@ -95,7 +95,7 @@ abstract class lcBasePropelObject extends BaseObject
         $this->client_timezone = $client_timezone;
     }
 
-    public function postSave(PropelPDO $con = null)
+    public function postSave(?PropelPDO $con = null)
     {
         parent::postSave($con);
 
@@ -104,7 +104,7 @@ abstract class lcBasePropelObject extends BaseObject
         }
     }
 
-    public function preInsert(PropelPDO $con = null)
+    public function preInsert(?PropelPDO $con = null)
     {
         if ($this->event_dispatcher) {
             $this->event_dispatcher->notify(new lcEvent('data_model.before_create', $this));
@@ -113,7 +113,7 @@ abstract class lcBasePropelObject extends BaseObject
         return parent::preInsert($con);
     }
 
-    public function postInsert(PropelPDO $con = null)
+    public function postInsert(?PropelPDO $con = null)
     {
         parent::postInsert($con);
 
@@ -122,7 +122,7 @@ abstract class lcBasePropelObject extends BaseObject
         }
     }
 
-    public function preUpdate(PropelPDO $con = null)
+    public function preUpdate(?PropelPDO $con = null)
     {
         if ($this->event_dispatcher) {
             $this->event_dispatcher->notify(new lcEvent('data_model.before_update', $this));
@@ -131,7 +131,7 @@ abstract class lcBasePropelObject extends BaseObject
         return parent::preUpdate($con);
     }
 
-    public function postUpdate(PropelPDO $con = null)
+    public function postUpdate(?PropelPDO $con = null)
     {
         parent::postUpdate($con);
 
@@ -140,7 +140,7 @@ abstract class lcBasePropelObject extends BaseObject
         }
     }
 
-    public function preDelete(PropelPDO $con = null)
+    public function preDelete(?PropelPDO $con = null)
     {
         if ($this->event_dispatcher) {
             $this->event_dispatcher->notify(new lcEvent('data_model.before_delete', $this));
@@ -149,7 +149,7 @@ abstract class lcBasePropelObject extends BaseObject
         return parent::preDelete($con);
     }
 
-    public function postDelete(PropelPDO $con = null)
+    public function postDelete(?PropelPDO $con = null)
     {
         parent::postDelete($con);
 

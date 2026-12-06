@@ -417,7 +417,7 @@ abstract class lcSecurityUser extends lcUser
         return $this->storage;
     }
 
-    protected function setAuthenticationData($user_id, array $authentication_data = null)
+    protected function setAuthenticationData($user_id, ?array $authentication_data = null)
     {
         $this->user_id = $user_id;
         $this->authentication_data = $authentication_data;

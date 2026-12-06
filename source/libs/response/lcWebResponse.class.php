@@ -302,7 +302,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
         $this->add_ref_canonical = $add_ref_canonical;
     }
 
-    public function sendChunkedStream($uri, $mimetype = 'application/binary', array $options = null)
+    public function sendChunkedStream($uri, $mimetype = 'application/binary', ?array $options = null)
     {
         $cnt = 0;
         $resource = (isset($options['stream_context']) ? $options['stream_context'] : null);
@@ -1259,7 +1259,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
         return $this->content_hreflangs;
     }
 
-    public function setContentHreflangs(array $content_hreflangs = null)
+    public function setContentHreflangs(?array $content_hreflangs = null)
     {
         $this->content_hreflangs = $content_hreflangs;
     }
@@ -1411,14 +1411,14 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
         }
     }
 
-    public function javascript($src, $type = null, $language = null, $at_end = false, array $other_attribs = null)
+    public function javascript($src, $type = null, $language = null, $at_end = false, ?array $other_attribs = null)
     {
         $at_end = ($this->js_at_end_forced ? true : $at_end);
 
         $this->setJavascript($src, $type, $language, $at_end, $other_attribs);
     }
 
-    public function setJavascript($src, $type = null, $language = null, $at_end = false, array $other_attribs = null)
+    public function setJavascript($src, $type = null, $language = null, $at_end = false, ?array $other_attribs = null)
     {
         $type = $type ?: 'text/javascript';
         $language = $language ?: 'javascript';
@@ -1442,7 +1442,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
         }
     }
 
-    public function prependJavascript($src, $type = null, $language = null, $at_end = false, array $other_attribs = null)
+    public function prependJavascript($src, $type = null, $language = null, $at_end = false, ?array $other_attribs = null)
     {
         $type = $type ?: 'text/javascript';
         $language = $language ?: 'javascript';

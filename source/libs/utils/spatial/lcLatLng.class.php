@@ -30,8 +30,8 @@ class lcLatLng
 
     public function __construct($lat, $lng)
     {
-        $this->latitude = (double)$lat;
-        $this->longtitude = (double)$lng;
+        $this->latitude = (float)$lat;
+        $this->longtitude = (float)$lng;
     }
 
     public function getLatitude()

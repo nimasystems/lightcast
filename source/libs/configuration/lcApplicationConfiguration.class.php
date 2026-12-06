@@ -52,7 +52,7 @@ abstract class lcApplicationConfiguration extends lcConfiguration implements iSu
 
     private $secure_env_data = [];
 
-    public function __construct($project_dir = null, lcProjectConfiguration $project_configuration = null)
+    public function __construct($project_dir = null, ?lcProjectConfiguration $project_configuration = null)
     {
         $this->project_dir = $project_dir;
 
@@ -66,7 +66,7 @@ abstract class lcApplicationConfiguration extends lcConfiguration implements iSu
         parent::__construct();
     }
 
-    public function __call($func, array $args = null)
+    public function __call($func, ?array $args = null)
     {
         if ($this->project_configuration) {
             // up to 5 params use the fast calls, more than that - use

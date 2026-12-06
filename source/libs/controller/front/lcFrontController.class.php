@@ -228,9 +228,9 @@ abstract class lcFrontController extends lcAppObj implements iFrontController
 
     abstract protected function prepareDispatchParams(lcRequest $request);
 
-    abstract protected function shouldDispatch($controller_name, $action_name, array $params = null);
+    abstract protected function shouldDispatch($controller_name, $action_name, ?array $params = null);
 
-    public function forward($controller_name, $action_name, array $action_params = null)
+    public function forward($controller_name, $action_name, ?array $action_params = null)
     {
         // validate and throw exception if not possible to forward
         $this->validateForward($action_name, $controller_name);
@@ -261,7 +261,7 @@ abstract class lcFrontController extends lcAppObj implements iFrontController
         }
     }
 
-    public function validateForward($action_name, $controller_name, array $custom_params = null)
+    public function validateForward($action_name, $controller_name, ?array $custom_params = null)
     {
         $disabled_modules = $this->disabled_modules;
         $enabled_modules = $this->enabled_modules;
@@ -289,7 +289,7 @@ abstract class lcFrontController extends lcAppObj implements iFrontController
         }
     }
 
-    protected function handleControllerNotReachable($controller_name, $action_name = null, array $action_params = null)
+    protected function handleControllerNotReachable($controller_name, $action_name = null, ?array $action_params = null)
     {
         // loop protection
         static $already_forwarded;

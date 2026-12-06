@@ -122,7 +122,7 @@ class lcYamlFileParser extends lcFileParser
         return $value;
     }
 
-    public function parse(array $options = null)
+    public function parse(?array $options = null)
     {
         $filename = $this->filename;
 
@@ -194,7 +194,7 @@ class lcYamlFileParser extends lcFileParser
         return $final;
     }
 
-    public function writeData($data, array $options = null): bool
+    public function writeData($data, ?array $options = null): bool
     {
         $filename = $this->filename;
         $data = is_array($data) ? $data : null;

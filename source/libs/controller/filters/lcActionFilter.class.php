@@ -43,7 +43,7 @@ abstract class lcActionFilter extends lcSysObj
     }
 
     public function filterAction(lcController $parent_controller, $controller_name, $action_name,
-                                 array $request_params = null, array $controller_context = null, array $skip_filter_categories = null)
+                                 ?array $request_params = null, ?array $controller_context = null, ?array $skip_filter_categories = null)
     {
         $filter_category = $this->getFilterCategory();
         $filter_result = null;
@@ -94,5 +94,5 @@ abstract class lcActionFilter extends lcSysObj
 
     abstract protected function getShouldApplyFilter();
 
-    abstract protected function applyFilter(lcController $parent_controller, $controller_name, $action_name, array $request_params = null, array $controller_context = null);
+    abstract protected function applyFilter(lcController $parent_controller, $controller_name, $action_name, ?array $request_params = null, ?array $controller_context = null);
 }

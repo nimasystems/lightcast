@@ -119,7 +119,7 @@ abstract class lcBaseActionFormWidget extends lcObj
         //
     }
 
-    public function getFieldClassesMerged(array $additional_classes = null)
+    public function getFieldClassesMerged(?array $additional_classes = null)
     {
         return implode(' ', array_filter(array_merge([$this->getFieldClass(), $this->default_class], (array)$additional_classes)));
     }
@@ -482,7 +482,7 @@ abstract class lcBaseActionFormWidget extends lcObj
         return $this->options;
     }
 
-    public function setOptions(array $options = null)
+    public function setOptions(?array $options = null)
     {
         $this->options = $options;
 

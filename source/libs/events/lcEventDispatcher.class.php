@@ -343,7 +343,7 @@ class lcEventDispatcher extends lcSysObj implements iDebuggable
         return true;
     }
 
-    public function notify(lcEvent $event, lcObj $invoker = null)
+    public function notify(lcEvent $event, ?lcObj $invoker = null)
     {
         // notify observers
         $observers = $this->observers;
@@ -404,7 +404,7 @@ class lcEventDispatcher extends lcSysObj implements iDebuggable
      * @return lcEvent
      * @throws lcLogicException
      */
-    public function filter(lcEvent $event, $value, lcObj $invoker = null)
+    public function filter(lcEvent $event, $value, ?lcObj $invoker = null)
     {
         // notify observers
         $observers = $this->observers;
@@ -560,7 +560,7 @@ class lcEventDispatcher extends lcSysObj implements iDebuggable
         $this->object_listeners_objects[$listener_name] = &$listener;
     }
 
-    public function provide($object_name, lcObj $listener, array $params = null)
+    public function provide($object_name, lcObj $listener, ?array $params = null)
     {
         // check in objects and classes
         if (isset($this->object_listeners[$object_name])) {
