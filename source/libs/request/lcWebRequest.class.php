@@ -516,7 +516,19 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
 
     public function serialize()
     {
-        return serialize([
+        return serialize($this->__serialize());
+    }
+
+    public function unserialize($serialized)
+    {
+        $this->__unserialize((array)unserialize($serialized));
+    }
+
+    // used instead of serialize()/unserialize() on PHP 7.4+ (Serializable, kept for payloads in the old
+    // "C:" format, is deprecated since PHP 8.1)
+    public function __serialize(): array
+    {
+        return [
             $this->files,
             $this->post_params,
             $this->put_params,
@@ -530,10 +542,10 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
             $this->accept_charset,
             $this->cookies,
             $this->context,
-        ]);
+        ];
     }
 
-    public function unserialize($serialized)
+    public function __unserialize(array $data): void
     {
         [
             $this->files,
@@ -549,7 +561,7 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
             $this->accept_charset,
             $this->cookies,
             $this->context,
-        ] = unserialize($serialized);
+        ] = $data;
     }
 
     public function onRouterDetectParameters(lcEvent $event)
