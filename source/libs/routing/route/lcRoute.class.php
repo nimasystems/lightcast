@@ -318,7 +318,7 @@ abstract class lcRoute extends lcObj
                 $type = self::SEP_TYPE_TEXT;
                 $new_route .= $route_param;
 
-                $compare_regex[] = preg_quote($route_param);
+                $compare_regex[] = preg_quote((string)$route_param);
             }
 
             // add the value to the current route token

@@ -1264,8 +1264,8 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
             $prefix = @parse_url(str_replace($this->env['PATH_INFO'], '', $this->env['REQUEST_URI']), PHP_URL_PATH);
         }
 
-        $len = strlen($prefix);
-        $prefix = substr($prefix, $len - 1, $len) == '/' ? substr($prefix, 0, $len - 1) : $prefix;
+        $len = strlen((string)$prefix);
+        $prefix = substr((string)$prefix, $len - 1, $len) == '/' ? substr($prefix, 0, $len - 1) : $prefix;
 
         // send a filter event to allow others to change the context
         $evn = $this->event_dispatcher->filter(new lcEvent('request.set_url_prefix', $this), $prefix);

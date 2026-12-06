@@ -101,7 +101,7 @@ class DebugPDOStatement extends PDOStatement
                     $boundValue = trim($boundValue, "'");
                     $boundValue = $this->pdo->quote($boundValue);
                 }
-                $sql = str_replace($pos, $boundValue, $sql);
+                $sql = str_replace($pos, (string)$boundValue, $sql);
             }
         }
 

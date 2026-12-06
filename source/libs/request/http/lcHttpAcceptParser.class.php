@@ -69,7 +69,7 @@ class lcHttpAcceptParser extends lcObj
             array_push($this->accepts, '*/*');
         }
 
-        $e = explode(',', $this->acceptstring);
+        $e = explode(',', (string)$this->acceptstring);
 
         if (count($e) > 0) {
             $narr = [];
@@ -102,7 +102,7 @@ class lcHttpAcceptParser extends lcObj
             array_push($this->accepts, '*');
         }
 
-        $e = explode(',', $this->acceptstring);
+        $e = explode(',', (string)$this->acceptstring);
 
         if (count($e) > 0) {
             $narr = [];
