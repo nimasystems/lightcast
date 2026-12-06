@@ -98,7 +98,9 @@ $run = function ($exception, array $settings) {
             $class = $class->getParentClass();
         }
         $p = $class->getProperty($name);
-        $p->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $p->setAccessible(true);
+        }
         $p->setValue($c, $value);
     }
 

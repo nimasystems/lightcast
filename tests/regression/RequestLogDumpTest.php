@@ -13,14 +13,18 @@ $_SERVER['HTTP_COOKIE'] = 'PHPSESSID=sess-value-1';
 $_SERVER['HTTP_USER_AGENT'] = 'test-agent';
 
 $init = new ReflectionMethod('lcRequest', 'initializeEnvironment');
-$init->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $init->setAccessible(true);
+}
 
 $r = new lcWebRequest();
 $init->invoke($r);
 
 $set = function ($name, $value) use ($r) {
     $p = new ReflectionProperty('lcWebRequest', $name);
-    $p->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $p->setAccessible(true);
+    }
     $p->setValue($r, $value);
 };
 $set('context', ['request_uri' => '/login?next=%2Fhome&token=abc123']);

@@ -18,7 +18,9 @@ class lcTestCapturingLogger
 $app = (new ReflectionClass('lcApp'))->newInstanceWithoutConstructor();
 $logger = new lcTestCapturingLogger();
 $prop = new ReflectionProperty('lcApp', 'logger');
-$prop->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $prop->setAccessible(true);
+}
 $prop->setValue($app, $logger);
 
 lc_assert_same('no error: nothing logged', false, $app->logFatalError(null));

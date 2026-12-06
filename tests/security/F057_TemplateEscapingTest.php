@@ -13,7 +13,9 @@ $filter = (new ReflectionClass('lcHTMLTemplateViewFilter'))->newInstanceWithoutC
 
 $render = function ($template, array $params) use ($filter) {
     $m = new ReflectionMethod('lcHTMLTemplateViewFilter', 'parseTemplate');
-    $m->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $m->setAccessible(true);
+    }
 
     return $m->invoke($filter, $template, new lcIterateParamHolder(null, $params));
 };

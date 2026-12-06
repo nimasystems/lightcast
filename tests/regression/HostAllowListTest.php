@@ -33,9 +33,13 @@ $_SERVER['REMOTE_ADDR'] = '203.0.113.9';
 $_SERVER['HTTP_HOST'] = 'evil.test';
 
 $init = new ReflectionMethod('lcRequest', 'initializeEnvironment');
-$init->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $init->setAccessible(true);
+}
 $conf = new ReflectionProperty('lcSysObj', 'configuration');
-$conf->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $conf->setAccessible(true);
+}
 
 $make = function (array $config) use ($init, $conf) {
     $r = new lcWebRequest();

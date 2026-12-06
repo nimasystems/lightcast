@@ -23,7 +23,9 @@ lc_assert_same('plain path unchanged', '/catalog/chairs/123-name', lcWebRequest:
 
 // lcPatternRouting: a full URL is stripped only at the start
 $normalize = new ReflectionMethod('lcPatternRouting', 'normalizeUrl');
-$normalize->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $normalize->setAccessible(true);
+}
 $routing = (new ReflectionClass('lcPatternRouting'))->newInstanceWithoutConstructor();
 lc_assert_same('"http://" inside the path is kept', '/x/http://evil.test/admin/users',
     $normalize->invoke($routing, '/x/http://evil.test/admin/users'));

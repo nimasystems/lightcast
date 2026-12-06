@@ -29,7 +29,9 @@ file_put_contents($file, '<?xml version="1.0"?><database name="propel"><table na
 
 $task = (new ReflectionClass('tTestPropel'))->newInstanceWithoutConstructor();
 $fix = new ReflectionMethod('Lightcast\Assets\Tasks\Propel', 'fixSchema');
-$fix->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $fix->setAccessible(true);
+}
 $fix->invoke($task, $file, [], ['Member']);
 
 $xml = file_get_contents($file);
