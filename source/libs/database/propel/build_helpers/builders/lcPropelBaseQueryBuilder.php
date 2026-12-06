@@ -225,7 +225,7 @@ class lcPropelBaseQueryBuilder extends QueryBuilder
      */
     public function joinDataView(\$scope = 'global', \$website_id = null,
                                 \$app_id = null,
-                                 array \$columns = null)
+                                 ?array \$columns = null)
     {
         \$tblmap = \$this->getTableMap();
         \$data_table_name = \$tblmap->getPhpName() . 'Data';
