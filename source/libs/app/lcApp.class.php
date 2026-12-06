@@ -335,8 +335,9 @@ class lcApp extends lcObj
         set_error_handler([$this, 'handlePHPError']);
         set_exception_handler([$this, "handleException"]);
 
-        // Raise assertions only in debug mode
-        if ($this->error_handler && $this->error_handler->supportsAssertions()) {
+        // Raise assertions only in debug mode (assert_options() is deprecated since PHP 8.3: a failed
+        // assertion throws AssertionError there)
+        if (PHP_VERSION_ID < 80300 && $this->error_handler && $this->error_handler->supportsAssertions()) {
             assert_options(ASSERT_CALLBACK, [$this, 'handleAssertion']);
         }
 

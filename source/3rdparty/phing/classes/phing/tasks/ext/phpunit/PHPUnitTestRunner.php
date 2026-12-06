@@ -138,7 +138,7 @@ class PHPUnitTestRunner extends PHPUnit_Runner_BaseTestRunner implements PHPUnit
 
         /* Set PHPUnit error handler */
         if ($this->useCustomErrorHandler) {
-            $oldErrorHandler = set_error_handler([$this, 'handleError'], E_ALL | E_STRICT);
+            $oldErrorHandler = set_error_handler([$this, 'handleError'], E_ALL);
         }
 
         $version = PHPUnit_Runner_Version::id();

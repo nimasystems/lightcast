@@ -899,7 +899,7 @@ class PropelPhing
                 switch ($level) {
                     case 16384: // E_USER_DEPRECATED
                     case 8192: // E_DEPRECATED
-                    case E_STRICT:
+                    case 2048: // E_STRICT (the constant is deprecated since PHP 8.4)
                     case E_NOTICE:
                     case E_USER_NOTICE:
                         self::log($message, Project::MSG_VERBOSE);
