@@ -25,12 +25,12 @@
 
 class lcRouteCollection extends lcBaseCollection implements ArrayAccess
 {
-    public function connect($name, $route, array $params = null, array $requirements = null)
+    public function connect($name, $route, ?array $params = null, ?array $requirements = null)
     {
         parent::appendColl(new lcNamedRoute($name, $route, $params, $requirements));
     }
 
-    public function prepend($name, $route, array $params = null, array $requirements = null)
+    public function prepend($name, $route, ?array $params = null, ?array $requirements = null)
     {
         $all = $this->list;
 

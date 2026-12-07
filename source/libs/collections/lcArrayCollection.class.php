@@ -27,7 +27,7 @@ declare(strict_types=1);
  */
 class lcArrayCollection extends lcBaseCollection implements ArrayAccess
 {
-    public function __construct(array $values = null)
+    public function __construct(?array $values = null)
     {
         parent::__construct();
 

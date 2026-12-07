@@ -40,7 +40,7 @@ abstract class lcBaseCollection extends lcObj
     * That is any Array or Object.
     */
 
-    public function __construct(array $data = null)
+    public function __construct(?array $data = null)
     {
         parent::__construct();
 

@@ -95,7 +95,7 @@ abstract class lcConfigHandler extends lcObj
      * @return array
      * @throws lcConfigException
      */
-    public function getConfigurationData($config_key, $environment, array $source_defaults = null, array $config_vars = []): array
+    public function getConfigurationData($config_key, $environment, ?array $source_defaults = null, array $config_vars = []): array
     {
         if (!$this->data_provider) {
             throw new lcConfigException('No data provider set');

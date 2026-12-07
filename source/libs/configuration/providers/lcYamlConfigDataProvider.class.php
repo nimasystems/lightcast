@@ -38,7 +38,7 @@ class lcYamlConfigDataProvider extends lcObj implements iConfigDataProvider
      * @throws lcInvalidArgumentException
      * @throws lcSystemException
      */
-    public function readConfigData($config_key, array $options = null, array $config_vars = null)
+    public function readConfigData($config_key, ?array $options = null, ?array $config_vars = null)
     {
         $dir = isset($options['dir']) ? (string)$options['dir'] : null;
 
@@ -62,7 +62,7 @@ class lcYamlConfigDataProvider extends lcObj implements iConfigDataProvider
      * @throws lcInvalidArgumentException
      * @throws lcSystemException
      */
-    public function writeConfigData($config_key, array $config_data, array $options = null): bool
+    public function writeConfigData($config_key, array $config_data, ?array $options = null): bool
     {
         $dir = isset($options['dir']) ? (string)$options['dir'] : null;
 

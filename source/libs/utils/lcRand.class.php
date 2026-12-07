@@ -32,12 +32,12 @@ class lcRand
 
     public static function randomGeoLat()
     {
-        return (double)(rand(-90, 90) . '.' . rand(0, 10000000));
+        return (float)(rand(-90, 90) . '.' . rand(0, 10000000));
     }
 
     public static function randomGeoLon()
     {
-        return (double)(rand(-180, 180) . '.' . rand(0, 10000000));
+        return (float)(rand(-180, 180) . '.' . rand(0, 10000000));
     }
 
     public static function randomIp()

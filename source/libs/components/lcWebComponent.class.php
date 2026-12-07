@@ -34,7 +34,7 @@ abstract class lcWebComponent extends lcComponent
      * @param null $tag
      * @return $this
      */
-    protected function includeJavascript($src, array $options = null, $tag = null)
+    protected function includeJavascript($src, ?array $options = null, $tag = null)
     {
         $tag = $tag ?: 'js_' . $this->getRandomIdentifier();
         $this->included_javascripts[$tag] = [
@@ -60,7 +60,7 @@ abstract class lcWebComponent extends lcComponent
         return $this->included_stylesheets;
     }
 
-    protected function includeStylesheet($src, array $options = null, $tag = null)
+    protected function includeStylesheet($src, ?array $options = null, $tag = null)
     {
         $tag = $tag ?: 'css_' . $this->getRandomIdentifier();
         $this->included_stylesheets[$tag] = [

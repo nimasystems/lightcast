@@ -297,7 +297,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
         $this->is_silent = $is_silent;
     }
 
-    public function __call($method, array $params = null)
+    public function __call($method, ?array $params = null)
     {
         // search in environment if method has the form 'getServerSoftware = SERVER_SOFTWARE'
         $prefix = 'get';

@@ -173,7 +173,7 @@ class PropelPhing
      * @see execute()
      * @see runBuild()
      */
-    public static function start(array $args, array $additionalUserProperties = null): bool
+    public static function start(array $args, ?array $additionalUserProperties = null): bool
     {
         $m = new Phing();
         $m->execute($args);
@@ -1370,7 +1370,7 @@ class PropelPhing
      * @param string|null $path
      * @return array
      */
-    public static function explodeIncludePath(string $path = null): array
+    public static function explodeIncludePath(?string $path = null): array
     {
         if (null === $path) {
             $path = get_include_path();

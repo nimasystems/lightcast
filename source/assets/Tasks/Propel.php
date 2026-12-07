@@ -456,7 +456,7 @@ class Propel extends lcTaskController
      * @throws lcPluginException
      * @throws lcSystemException
      */
-    private function getSchemaDetails(array $only_entities = null): array
+    private function getSchemaDetails(?array $only_entities = null): array
     {
         // holder for all folders containing schemas
         // all schemas will be looked up - *-schema.xml, schema.xml
@@ -736,7 +736,7 @@ class Propel extends lcTaskController
      * @throws lcIOException
      * @throws lcSystemException
      */
-    private function phingExecute($cmd, array $custom_properties = null, array $custom_args = null, bool $exit = false, $work_dir = null)
+    private function phingExecute($cmd, ?array $custom_properties = null, ?array $custom_args = null, bool $exit = false, $work_dir = null)
     {
         $request = $this->getRequest();
 
@@ -1217,7 +1217,7 @@ class Propel extends lcTaskController
      * @throws lcIOException
      * @throws lcSystemException
      */
-    private function pluginSchemaCleanup($reversed_schema_filename, $plugin_name, $plugin_schema_filename, $temp_plugin_schema_filename, array $plugin_tables, array $propel_config_schema = null)
+    private function pluginSchemaCleanup($reversed_schema_filename, $plugin_name, $plugin_schema_filename, $temp_plugin_schema_filename, array $plugin_tables, ?array $propel_config_schema = null)
     {
         $this->consoleDisplay('Rebuilding plugin schema: ' . $plugin_name);
 
@@ -1280,7 +1280,7 @@ class Propel extends lcTaskController
      * @return void
      * @throws lcSystemException
      */
-    private function fixViews($schemaPath, array $propel_config_schema = null)
+    private function fixViews($schemaPath, ?array $propel_config_schema = null)
     {
         $this->consoleDisplay('Fixing VIEWs of schema: ' . $schemaPath);
 
@@ -1612,7 +1612,7 @@ class Propel extends lcTaskController
      * @throws lcIOException
      * @throws lcSystemException
      */
-    private function mainSchemaCleanup($reversed_schema_filename, array $plugin_tables, array $propel_config_schema = null)
+    private function mainSchemaCleanup($reversed_schema_filename, array $plugin_tables, ?array $propel_config_schema = null)
     {
         $this->consoleDisplay('Fixing main schema...');
 

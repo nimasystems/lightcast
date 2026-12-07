@@ -375,7 +375,7 @@ class Commandline
      * @param int $offset ignore entries before this index
      * @return string
      */
-    protected function describeArguments(array $args = null, $offset = 0)
+    protected function describeArguments(?array $args = null, $offset = 0)
     {
         if ($args === null) {
             $args = $this->getArguments();

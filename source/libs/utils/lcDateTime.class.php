@@ -155,7 +155,7 @@ class lcDateTime
         }
     }
 
-    public static function secondsToTime($inputSeconds, $format = null, array $options = null)
+    public static function secondsToTime($inputSeconds, $format = null, ?array $options = null)
     {
         if (!$inputSeconds) {
             return null;

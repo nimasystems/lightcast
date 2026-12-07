@@ -47,7 +47,7 @@ class lcActionFilterChain extends lcSysObj
     }
 
     public function execute(lcController $parent_controller, $controller_name, $action_name,
-                            array $request_params = null, array $controller_context = null, array $skip_filter_categories = null)
+                            ?array $request_params = null, ?array $controller_context = null, ?array $skip_filter_categories = null)
     {
         if (!$this->first_filter) {
             return false;

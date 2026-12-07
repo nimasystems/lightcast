@@ -1430,7 +1430,7 @@ class lcApp extends lcObj
     }
 
     /** @noinspection PhpMissingReturnTypeInspection */
-    public function __call($method, array $params = null)
+    public function __call($method, ?array $params = null)
     {
         // get an instance of a system object if available
         $start = substr($method, 0, 3);

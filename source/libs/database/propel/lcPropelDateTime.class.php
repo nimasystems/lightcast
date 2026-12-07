@@ -14,7 +14,7 @@ class lcPropelDateTime extends PropelDateTime
      *
      * @throws PropelException
      */
-    public static function newInstance($value, DateTimeZone $timeZone = null, $dateTimeClass = 'DateTime')
+    public static function newInstance($value, ?DateTimeZone $timeZone = null, $dateTimeClass = 'DateTime')
     {
         if ($value instanceof DateTime) {
             $value->setTimezone(new DateTimeZone('UTC'));

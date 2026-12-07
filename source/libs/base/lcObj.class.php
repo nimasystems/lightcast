@@ -36,7 +36,7 @@ abstract class lcObj
         $this->_reflection = null;
     }
 
-    public function __call($method, array $params = null)
+    public function __call($method, ?array $params = null)
     {
         throw new Exception('Class Method \'' . get_class($this) . '::' . $method . '\' does not exist');
     }

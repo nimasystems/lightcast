@@ -177,7 +177,7 @@ abstract class lcPlugin extends lcAppObj implements iDebuggable, iSupportsCompon
      * @param null $tag
      * @return $this
      */
-    protected function includeJavascript($src, array $options = null, $tag = null): lcPlugin
+    protected function includeJavascript($src, ?array $options = null, $tag = null): lcPlugin
     {
         $tag = $tag ?: 'js_' . $this->getRandomIdentifier();
         $this->included_javascripts[$tag] = [
@@ -193,7 +193,7 @@ abstract class lcPlugin extends lcAppObj implements iDebuggable, iSupportsCompon
      * @param $tag
      * @return $this
      */
-    protected function includeStylesheet($src, array $options = null, $tag = null): lcPlugin
+    protected function includeStylesheet($src, ?array $options = null, $tag = null): lcPlugin
     {
         $tag = $tag ?: 'css_' . $this->getRandomIdentifier();
         $this->included_stylesheets[$tag] = [
@@ -328,7 +328,7 @@ abstract class lcPlugin extends lcAppObj implements iDebuggable, iSupportsCompon
         return $this->database_model_manager;
     }
 
-    public function setDatabaseModelManager(lcDatabaseModelManager $database_model_manager = null)
+    public function setDatabaseModelManager(?lcDatabaseModelManager $database_model_manager = null)
     {
         $this->database_model_manager = $database_model_manager;
     }
@@ -341,7 +341,7 @@ abstract class lcPlugin extends lcAppObj implements iDebuggable, iSupportsCompon
         return $this->system_component_factory;
     }
 
-    public function setSystemComponentFactory(lcSystemComponentFactory $component_factory = null)
+    public function setSystemComponentFactory(?lcSystemComponentFactory $component_factory = null)
     {
         $this->system_component_factory = $component_factory;
     }
@@ -354,7 +354,7 @@ abstract class lcPlugin extends lcAppObj implements iDebuggable, iSupportsCompon
         return $this->plugin_configuration;
     }
 
-    public function setPluginConfiguration(lcConfiguration $configuration = null)
+    public function setPluginConfiguration(?lcConfiguration $configuration = null)
     {
         $this->plugin_configuration = $configuration;
     }
@@ -476,7 +476,7 @@ abstract class lcPlugin extends lcAppObj implements iDebuggable, iSupportsCompon
      * @deprecated The method is used by LC 1.4 projects
     */
 
-    public function setPluginManager(lcPluginManager $plugin_manager = null)
+    public function setPluginManager(?lcPluginManager $plugin_manager = null)
     {
         $this->plugin_manager = $plugin_manager;
     }

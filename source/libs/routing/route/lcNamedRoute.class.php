@@ -37,7 +37,7 @@ class lcNamedRoute extends lcRoute
         $this->name = $name;
     }
 
-    public function __construct($name = null, $route = null, array $params = null, array $requirements = null)
+    public function __construct($name = null, $route = null, ?array $params = null, ?array $requirements = null)
     {
         parent::__construct();
 

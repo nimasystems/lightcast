@@ -39,7 +39,7 @@ class lcEvent extends lcObj implements ArrayAccess
 
     public $return_value;
 
-    public function __construct($event_name, & $subject = null, array $params = null)
+    public function __construct($event_name, & $subject = null, ?array $params = null)
     {
         parent::__construct();
 

@@ -498,7 +498,7 @@ class lcDatabaseManager extends lcResidentObj implements iProvidesCapabilities, 
         }
     }
 
-    public function setI18n(lcI18n $i18n = null)
+    public function setI18n(?lcI18n $i18n = null)
     {
         parent::setI18n($i18n);
 
@@ -508,7 +508,7 @@ class lcDatabaseManager extends lcResidentObj implements iProvidesCapabilities, 
         }
     }
 
-    public function setLogger(lcLogger $logger = null)
+    public function setLogger(?lcLogger $logger = null)
     {
         parent::setLogger($logger);
 

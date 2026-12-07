@@ -57,7 +57,7 @@ abstract class lcApplicationConfiguration extends lcConfiguration implements iSu
      * @param $project_dir
      * @param lcProjectConfiguration|null $project_configuration
      */
-    public function __construct($project_dir = null, lcProjectConfiguration $project_configuration = null)
+    public function __construct($project_dir = null, ?lcProjectConfiguration $project_configuration = null)
     {
         $this->project_dir = $project_dir;
 
@@ -77,7 +77,7 @@ abstract class lcApplicationConfiguration extends lcConfiguration implements iSu
      * @return mixed
      * @throws Exception
      */
-    public function __call($method, array $params = null)
+    public function __call($method, ?array $params = null)
     {
         // up to 5 params use the fast calls, more than that - use
         // call_user_func_array which is slower
@@ -398,7 +398,7 @@ abstract class lcApplicationConfiguration extends lcConfiguration implements iSu
      */
     abstract public function getApplicationName();
 
-    public function getNamespacedClass(string $class = null): string
+    public function getNamespacedClass(?string $class = null): string
     {
         return $this->getProjectConfiguration()->getNamespacedClass('Applications\\' .
             $this->getApplicationName() .

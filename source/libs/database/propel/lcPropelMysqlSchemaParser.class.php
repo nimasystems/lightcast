@@ -25,7 +25,7 @@ declare(strict_types=1);
 class lcPropelMysqlSchemaParser extends MysqlSchemaParser
 {
     // we need to redefine this method so VIEWs are also parsed
-    public function parse(Database $database, Task $task = null): int
+    public function parse(Database $database, ?Task $task = null): int
     {
         $this->addVendorInfo = $this->getGeneratorConfig()->getBuildProperty('addVendorInfo');
 

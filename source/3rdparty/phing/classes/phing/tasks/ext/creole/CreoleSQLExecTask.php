@@ -220,7 +220,7 @@ class CreoleSQLExecTask extends CreoleTask
      */
     public function setPrint($print)
     {
-        $this->print = (boolean)$print;
+        $this->print = (bool)$print;
     }
 
     /**
@@ -230,7 +230,7 @@ class CreoleSQLExecTask extends CreoleTask
      */
     public function setShowheaders($showheaders)
     {
-        $this->showheaders = (boolean)$showheaders;
+        $this->showheaders = (bool)$showheaders;
     }
 
     /**
@@ -250,7 +250,7 @@ class CreoleSQLExecTask extends CreoleTask
      */
     public function setAppend($append)
     {
-        $this->append = (boolean)$append;
+        $this->append = (bool)$append;
     }
 
     /**

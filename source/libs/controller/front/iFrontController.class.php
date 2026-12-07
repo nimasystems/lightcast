@@ -44,5 +44,5 @@ interface iFrontController
 
     public function dispatch();
 
-    public function validateForward($action_name, $controller_name, array $custom_params = null);
+    public function validateForward($action_name, $controller_name, ?array $custom_params = null);
 }

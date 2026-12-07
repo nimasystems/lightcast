@@ -34,7 +34,7 @@ class lcComponentLocator
      * @return array
      * @throws lcInvalidArgumentException
      */
-    public static function getProjectApplicationsInPath(string $path, string $namespace, array $options = null): array
+    public static function getProjectApplicationsInPath(string $path, string $namespace, ?array $options = null): array
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -79,7 +79,7 @@ class lcComponentLocator
      * @return array
      * @throws lcInvalidArgumentException
      */
-    public static function getPluginsInPath(string $path, string $namespace, array $options = null): array
+    public static function getPluginsInPath(string $path, string $namespace, ?array $options = null): array
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -125,7 +125,7 @@ class lcComponentLocator
      * @par
      * am array|null $options
      */
-    public static function getControllerComponentsInPath(string $path, string $namespace, array $options = null): array
+    public static function getControllerComponentsInPath(string $path, string $namespace, ?array $options = null): array
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -181,7 +181,7 @@ class lcComponentLocator
      * @return array
      * @throws lcInvalidArgumentException
      */
-    public static function getActionFormsInPath(string $path, string $namespace, array $options = null): array
+    public static function getActionFormsInPath(string $path, string $namespace, ?array $options = null): array
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -237,7 +237,7 @@ class lcComponentLocator
      * @return array
      * @throws lcInvalidArgumentException
      */
-    public static function getControllerModulesInPath(string $path, string $namespace, array $options = null): array
+    public static function getControllerModulesInPath(string $path, string $namespace, ?array $options = null): array
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -293,7 +293,7 @@ class lcComponentLocator
      * @return array
      * @throws lcInvalidArgumentException
      */
-    public static function getControllerWebServicesInPath(string $path, string $namespace, array $options = null): array
+    public static function getControllerWebServicesInPath(string $path, string $namespace, ?array $options = null): array
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');
@@ -358,7 +358,7 @@ class lcComponentLocator
      * @return array
      * @throws lcInvalidArgumentException
      */
-    public static function getControllerTasksInPath(string $path, string $namespace, array $options = null): array
+    public static function getControllerTasksInPath(string $path, string $namespace, ?array $options = null): array
     {
         if (!$path) {
             throw new lcInvalidArgumentException('Invalid path');

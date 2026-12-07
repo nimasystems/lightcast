@@ -25,7 +25,7 @@
 
 class lcCookiesCollection extends lcBaseCollection
 {
-    public function __construct(array $values = null)
+    public function __construct(?array $values = null)
     {
         parent::__construct();
 

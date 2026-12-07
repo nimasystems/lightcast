@@ -158,7 +158,7 @@ abstract class lcMailer extends lcResidentObj implements iProvidesCapabilities
         return $this->attachments;
     }
 
-    public function setAttachments(array $attachments = null)
+    public function setAttachments(?array $attachments = null)
     {
         $this->attachments = $attachments;
     }

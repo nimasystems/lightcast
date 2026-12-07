@@ -46,7 +46,7 @@ class lcIterateParamHolder extends lcObj implements ArrayAccess
     private $raw_text;
     private $replacement_policy;
 
-    public function __construct($node_name = null, array $params = null, $replacement_policy =
+    public function __construct($node_name = null, ?array $params = null, $replacement_policy =
     self::REPLACE_LEVEL)
     {
         parent::__construct();
@@ -258,7 +258,7 @@ class lcIterateParamHolder extends lcObj implements ArrayAccess
         return $this->params;
     }
 
-    public function setParams(array $params = null)
+    public function setParams(?array $params = null)
     {
         $this->params = $params;
     }

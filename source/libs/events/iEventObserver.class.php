@@ -25,7 +25,7 @@
 
 interface iEventObserver
 {
-    public function willSendNotification(lcEventDispatcher $event_dispatcher, lcEvent $event, lcObj $invoker = null);
+    public function willSendNotification(lcEventDispatcher $event_dispatcher, lcEvent $event, ?lcObj $invoker = null);
 
-    public function willFilterValue(lcEventDispatcher $event_dispatcher, lcEvent $event, $value, lcObj $invoker = null);
+    public function willFilterValue(lcEventDispatcher $event_dispatcher, lcEvent $event, $value, ?lcObj $invoker = null);
 }
