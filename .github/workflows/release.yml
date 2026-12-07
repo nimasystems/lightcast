@@ -1,0 +1,113 @@
+name: release
+
+# A GitHub Release for every version tag (X.Y.Z), created once the tests workflow has passed on that tag.
+#
+# workflow_run always runs this file from the default branch, so one copy serves every line (master 1.5.x and
+# 2.0 2.0.x): the tag's own commit is checked out. The notes are the tag's section of CHANGELOG, else the commit
+# subjects since the previous version tag on the same history. "Latest" goes to tags on the default branch.
+#
+# workflow_dispatch creates (or updates the notes of) the release for an existing tag by hand.
+
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing version tag, e.g. 1.5.37'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.workflow_run.head_branch || github.event.inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # a tag push whose tests passed, or a manual run
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Which tag
+        id: tag
+        env:
+          TAG_INPUT: ${{ github.event.inputs.tag || github.event.workflow_run.head_branch }}
+        run: |
+          # only plain version tags (branch pushes and rc tags also finish the tests workflow)
+          if ! printf '%s' "$TAG_INPUT" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "not a version tag: skip"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "tag=$TAG_INPUT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.tag.outputs.skip != '1'
+        with:
+          fetch-depth: 0
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+
+      - name: Release notes
+        if: steps.tag.outputs.skip != '1'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          EVENT_NAME: ${{ github.event_name }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          # the commit the tag names must be the one the tests ran on (a tag moved since would not be)
+          if [ "$EVENT_NAME" = workflow_run ] &&
+             [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$TESTED_SHA" ]; then
+            echo "::error::tag $TAG does not point at the tested commit"; exit 1
+          fi
+
+          prev="$(git tag --merged "refs/tags/$TAG^" --sort=-v:refname | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | grep -vx "$TAG" | head -n 1 || true)"
+
+          : > notes.md
+          if [ -f CHANGELOG ]; then
+            # the "X.Y.Z /date/" section, up to the next version heading
+            awk -v tag="$TAG" '
+              $0 ~ "^" tag " /" { on = 1; next }
+              on && $0 ~ /^[0-9]+\.[0-9]+\.[0-9]+ \// { exit }
+              on { print }
+            ' CHANGELOG | sed -e '/./,$!d' > notes.md
+          fi
+
+          if [ ! -s notes.md ]; then
+            range="${prev:+$prev..}refs/tags/$TAG"
+            git log --no-merges --format='- %s' "$range" > notes.md
+          fi
+
+          if [ -n "$prev" ]; then
+            printf '\n**Full changes:** %s/%s/compare/%s...%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$prev" "$TAG" >> notes.md
+          fi
+
+          echo "previous version tag: ${prev:-none}"
+          cat notes.md
+
+      - name: Create or update the release
+        if: steps.tag.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          name="${GITHUB_REPOSITORY#*/} $TAG"
+
+          # "Latest" only for the default branch's line (a 2.0.x patch must not take it from master's line)
+          git fetch -q origin "$DEFAULT_BRANCH"
+          if git merge-base --is-ancestor "refs/tags/$TAG" "origin/$DEFAULT_BRANCH"; then latest=true; else latest=false; fi
+
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "$name" --notes-file notes.md
+            echo "updated the release $TAG"
+          else
+            gh release create "$TAG" --verify-tag --title "$name" --notes-file notes.md --latest="$latest"
+            echo "created the release $TAG (latest: $latest)"
+          fi
