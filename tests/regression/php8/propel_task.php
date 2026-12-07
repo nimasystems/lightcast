@@ -44,7 +44,7 @@ spl_autoload_register(function ($class) use ($libs) {
     }
 });
 
-require_once ROOT . DS . 'source' . DS . 'assets' . DS . 'tasks' . DS . 'propel.php';
+require_once ROOT . DS . 'source' . DS . 'assets' . DS . 'Tasks' . DS . 'Propel.php';
 
 // what the task reads from the application configuration
 class lcTestPropelTaskConfig implements ArrayAccess
@@ -122,7 +122,7 @@ file_put_contents($work_dir . DS . 'schema.xml', '<?xml version="1.0" encoding="
 </database>
 ');
 
-$task = (new ReflectionClass('tPropel'))->newInstanceWithoutConstructor();
+$task = (new ReflectionClass('Lightcast\\Assets\\Tasks\\Propel'))->newInstanceWithoutConstructor();
 
 foreach ([
              'configuration' => new lcTestPropelTaskConfig([
@@ -131,7 +131,7 @@ foreach ([
              ]),
              'request' => (new ReflectionClass('lcTestPropelTaskRequest'))->newInstanceWithoutConstructor(),
          ] as $name => $value) {
-    $p = new ReflectionProperty('tPropel', $name);
+    $p = new ReflectionProperty('Lightcast\\Assets\\Tasks\\Propel', $name);
     if (PHP_VERSION_ID < 80100) {
         $p->setAccessible(true);
     }
@@ -142,7 +142,7 @@ set_include_path(get_include_path() . PATH_SEPARATOR . ROOT . DS . 'source' . DS
     PATH_SEPARATOR . ROOT . DS . 'source' . DS . '3rdparty' . DS . 'phing' . DS . 'classes');
 $task->includePhing();
 
-$m = new ReflectionMethod('tPropel', 'phingExecute');
+$m = new ReflectionMethod('Lightcast\\Assets\\Tasks\\Propel', 'phingExecute');
 if (PHP_VERSION_ID < 80100) {
     $m->setAccessible(true);
 }

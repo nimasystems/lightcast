@@ -591,7 +591,8 @@ class lcPropelConnection extends PropelPDO
 
     public function quoteTrimmed($string, $parameter_type = PDO::PARAM_STR)
     {
-        $quoted = parent::quote($string === null ? '' : $string, $parameter_type);
+        // strict_types: scalars are quoted as strings, as PDO::quote() coerced them without strict types
+        $quoted = parent::quote($string === null ? '' : (is_scalar($string) ? (string)$string : $string), $parameter_type);
 
         if (!$quoted) {
             return null;
