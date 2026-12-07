@@ -90,10 +90,10 @@ class ' . $this->getClassname() . ' extends ' . self::LC_TABLE_MAP_CLASS_NAME . 
     {
         $script .= "
 	/** the context type in which the model is located (Lightcast customization) */
-	protected \$lc_context_type = '" . addslashes($this->getTable()->getAttribute(lcPropelBasePeerBuilder::LC_DB_CONTEXT_TYPE_ATTR)) . "';
+	protected \$lc_context_type = '" . addslashes((string)$this->getTable()->getAttribute(lcPropelBasePeerBuilder::LC_DB_CONTEXT_TYPE_ATTR)) . "';
 
 	/** the context name in which the model is located (Lightcast customization) */
-	protected \$lc_context_name = '" . addslashes($this->getTable()->getAttribute(lcPropelBasePeerBuilder::LC_DB_CONTEXT_NAME_ATTR)) . "';
+	protected \$lc_context_name = '" . addslashes((string)$this->getTable()->getAttribute(lcPropelBasePeerBuilder::LC_DB_CONTEXT_NAME_ATTR)) . "';
 	";
 
         parent::addAttributes($script);

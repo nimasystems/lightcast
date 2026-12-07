@@ -161,6 +161,7 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
      * @param $value
      * @return false
      */
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value): bool
     {
         return false;
@@ -170,6 +171,7 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
      * @param $offset
      * @return false
      */
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset): bool
     {
         return false;
