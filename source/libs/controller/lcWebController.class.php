@@ -99,7 +99,7 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
      * @param null $tag
      * @return $this
      */
-    protected function includeJavascript($src, array $options = null, $tag = null)
+    protected function includeJavascript($src, ?array $options = null, $tag = null)
     {
         $tag = $tag ?: 'js_' . $this->getRandomIdentifier();
         $this->included_javascripts[$tag] = [
@@ -109,7 +109,7 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
         return $this;
     }
 
-    protected function includeStylesheet($src, array $options = null, $tag = null)
+    protected function includeStylesheet($src, ?array $options = null, $tag = null)
     {
         $tag = $tag ?: 'css_' . $this->getRandomIdentifier();
         $this->included_stylesheets[$tag] = [
@@ -574,7 +574,7 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
         }
 
         // run before execute
-        call_user_func_array([$this, 'beforeExecute'], $action_params);
+        call_user_func_array([$this, 'beforeExecute'], array_values($action_params));
 
         $req = $this->getRequest();
 
@@ -593,10 +593,10 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
         // we can't use the fast calling as args need to be expanded with their names (actions are looking for them)
         // so we fall back to the default way
         //$call_result = $this->__call($action, $params);
-        $this->action_result = call_user_func_array([$this, $action], $call_params);
+        $this->action_result = call_user_func_array([$this, $action], array_values($call_params));
 
         // run after execute
-        call_user_func_array([$this, 'afterExecute'], $action_params);
+        call_user_func_array([$this, 'afterExecute'], array_values($action_params));
 
         // notify after the action has been executed
         if ($this->event_dispatcher) {
@@ -614,13 +614,13 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
         return $this->action_result;
     }
 
-    protected function classMethodForAction($action_name, array $action_params = null)
+    protected function classMethodForAction($action_name, ?array $action_params = null)
     {
         $action_type = isset($action_params['type']) ? (string)$action_params['type'] : lcController::TYPE_ACTION;
         return $action_type . ucfirst(lcInflector::camelize($action_name));
     }
 
-    protected function actionExists($action_name, array $action_params = null)
+    protected function actionExists($action_name, ?array $action_params = null)
     {
         /*
          * We need to make this call with both is_callable, method_exists
@@ -752,7 +752,7 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
         }
     }
 
-    private function renderIncludedStylesheets(array $included_stylesheets, lcWebResponse $response, lcPlugin $parent_plugin = null)
+    private function renderIncludedStylesheets(array $included_stylesheets, lcWebResponse $response, ?lcPlugin $parent_plugin = null)
     {
         $assets_webpath = $parent_plugin ? $parent_plugin->getAssetsWebPath('css') : null;
 
@@ -767,7 +767,7 @@ abstract class lcWebController extends lcWebBaseController implements iKeyValueP
         }
     }
 
-    private function renderIncludedJavascript(array $included_javascripts, lcWebResponse $response, lcPlugin $parent_plugin = null)
+    private function renderIncludedJavascript(array $included_javascripts, lcWebResponse $response, ?lcPlugin $parent_plugin = null)
     {
         $assets_webpath = $parent_plugin ? $parent_plugin->getAssetsWebPath('js') : null;
 

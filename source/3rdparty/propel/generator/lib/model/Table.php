@@ -52,6 +52,12 @@ class Table extends ScopedElement implements IDMethod
      */
     protected $isCrossRef = false;
     /**
+     * Whether this table is the version table of another (set by the versionable behavior)
+     *
+     * @var boolean
+     */
+    public $isVersionTable = false;
+    /**
      * The default string format for objects based on this table
      * (e.g. 'XML', 'YAML', 'CSV', 'JSON')
      *
@@ -1030,7 +1036,7 @@ class Table extends ScopedElement implements IDMethod
      */
     public function setContainsForeignPK($b)
     {
-        $this->containsForeignPK = (boolean)$b;
+        $this->containsForeignPK = (bool)$b;
     }
 
     /**
@@ -1540,7 +1546,7 @@ class Table extends ScopedElement implements IDMethod
      */
     public function setForReferenceOnly($v)
     {
-        $this->forReferenceOnly = (boolean)$v;
+        $this->forReferenceOnly = (bool)$v;
     }
 
     /**
@@ -1639,7 +1645,7 @@ class Table extends ScopedElement implements IDMethod
      */
     public function setAbstract($v)
     {
-        $this->abstractValue = (boolean)$v;
+        $this->abstractValue = (bool)$v;
     }
 
     /**

@@ -80,7 +80,6 @@ class ExpatParser extends AbstractSAXParser
         $this->parser = xml_parser_create();
         $this->buffer = 4096;
         $this->location = new Location();
-        xml_set_object($this->parser, $this);
         xml_set_element_handler($this->parser, [$this, "startElement"], [$this, "endElement"]);
         xml_set_character_data_handler($this->parser, [$this, "characters"]);
     }
@@ -113,11 +112,15 @@ class ExpatParser extends AbstractSAXParser
             if (!xml_parse($this->parser, $data, $this->reader->eof())) {
                 $error = xml_error_string(xml_get_error_code($this->parser));
                 $e = new ExpatParseException($error, $this->getLocation());
-                xml_parser_free($this->parser);
+                if (PHP_VERSION_ID < 80000) {
+                    xml_parser_free($this->parser); // no effect since PHP 8.0, deprecated since 8.5
+                }
                 throw $e;
             }
         }
-        xml_parser_free($this->parser);
+        if (PHP_VERSION_ID < 80000) {
+            xml_parser_free($this->parser); // no effect since PHP 8.0, deprecated since 8.5
+        }
 
         return 1;
     }

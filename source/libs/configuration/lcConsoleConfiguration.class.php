@@ -34,7 +34,7 @@ class lcConsoleConfiguration extends lcApplicationConfiguration
      * @param lcProjectConfiguration|null $project_configuration
      * @throws lcInvalidArgumentException
      */
-    public function __construct($project_dir = null, lcProjectConfiguration $project_configuration = null)
+    public function __construct($project_dir = null, ?lcProjectConfiguration $project_configuration = null)
     {
         if (!$project_dir) {
             throw new lcInvalidArgumentException('Invalid project dir');

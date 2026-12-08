@@ -98,7 +98,7 @@ class lcPropelBaseObjectBuilder extends PHP5ObjectBuilder
     protected function addInserOrUpdateOpen(string &$script)
     {
         $script .= "
-    public function insertOrUpdate(PropelPDO \$con = null)
+    public function insertOrUpdate(?PropelPDO \$con = null)
     {";
     }
 
@@ -457,7 +457,7 @@ class lcPropelBaseObjectBuilder extends PHP5ObjectBuilder
         if (\$v !== null && is_numeric(\$v)) {
             \$prev_locale = setlocale(LC_NUMERIC, 0);
             setlocale(LC_NUMERIC, 'C');
-            \$v = (" . $col->getPhpType() . ") \$v;
+            \$v = (" . str_replace(['boolean', 'double'], ['bool', 'float'], $col->getPhpType()) . ") \$v;
             setlocale(LC_NUMERIC, \$prev_locale);
         }
 ";
@@ -563,7 +563,7 @@ class lcPropelBaseObjectBuilder extends PHP5ObjectBuilder
         if ($col->isLazyLoad()) {
             $script .= ", \$con = null";
         }
-        $script .= ", DateTimeZone \$timezone = null)
+        $script .= ", ?DateTimeZone \$timezone = null)
     {";
     } // addPKRefFKGet()
 
@@ -668,7 +668,8 @@ class lcPropelBaseObjectBuilder extends PHP5ObjectBuilder
         }
 
         if (strpos(\$format, '%') !== false) {
-            return strftime(\$format, \$dt->format('U'));
+            // strftime() is deprecated since PHP 8.1; kept for its output (locale)
+            return @strftime(\$format, \$dt->format('U'));
         }
 
         return \$dt->format(\$format);

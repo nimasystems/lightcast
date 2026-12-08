@@ -28,7 +28,7 @@ class lcHtmlAttributeCollection implements ArrayAccess, iAsHTML
     protected $always_added_attribs;
     protected $attributes;
 
-    public function __construct(array $attributes = null)
+    public function __construct(?array $attributes = null)
     {
         $this->attributes = isset($attributes) ?
             $attributes :
@@ -72,6 +72,7 @@ class lcHtmlAttributeCollection implements ArrayAccess, iAsHTML
         return $this;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($name)
     {
         return isset($this->attributes[$name]) ?
@@ -79,6 +80,7 @@ class lcHtmlAttributeCollection implements ArrayAccess, iAsHTML
             false;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($name)
     {
         if (!isset($this->attributes[$name])) {
@@ -88,11 +90,13 @@ class lcHtmlAttributeCollection implements ArrayAccess, iAsHTML
         return $this->attributes[$name];
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($name, $value)
     {
         $this->attributes[$name] = $value;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($name)
     {
         unset($this->attributes[$name]);

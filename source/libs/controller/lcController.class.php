@@ -123,7 +123,7 @@ abstract class lcController extends lcBaseController
         return $this->dispatch_params;
     }
 
-    public function setDispatchParams(array $dispatch_params = null)
+    public function setDispatchParams(?array $dispatch_params = null)
     {
         $this->dispatch_params = &$dispatch_params;
     }
@@ -184,12 +184,12 @@ abstract class lcController extends lcBaseController
         return $this->getPartialView($action_name, $module_name, $action_params_detected);
     }
 
-    public function getPartialView($action_name, $module, array $params = null)
+    public function getPartialView($action_name, $module, ?array $params = null)
     {
         return $this->getPartial($action_name, $module, $params);
     }
 
-    public function getPartial($action_name, $module = null, array $params = null, $return_params = false)
+    public function getPartial($action_name, $module = null, ?array $params = null, $return_params = false)
     {
         // for compatibility with old versions
         $module = !$module ? $this->getControllerName() : $module;
@@ -316,7 +316,7 @@ abstract class lcController extends lcBaseController
         $view->setController($this);
     }
 
-    public function renderControllerAction(lcController $controller, string $action_name, array $action_params = null)
+    public function renderControllerAction(lcController $controller, string $action_name, ?array $action_params = null)
     {
         //$this->info('Rendering action (' . $controller->getControllerName() . '/' .
         // $action_name . ': ' . "\n\n" . print_r($action_params, true) . "\n\n");
@@ -409,7 +409,7 @@ abstract class lcController extends lcBaseController
         return $this->action_params;
     }
 
-    public function setActionParams(array $params = null)
+    public function setActionParams(?array $params = null)
     {
         $this->action_params = $params;
     }
@@ -429,7 +429,7 @@ abstract class lcController extends lcBaseController
         return $this->parent_controller;
     }
 
-    public function setParentController(lcController $parent_controller = null)
+    public function setParentController(?lcController $parent_controller = null)
     {
         $this->parent_controller = $parent_controller;
     }
@@ -460,9 +460,9 @@ abstract class lcController extends lcBaseController
         return $controller_instance ? $controller_instance->getControllerInstance() : null;
     }
 
-    abstract protected function classMethodForAction($action_name, array $action_params = null);
+    abstract protected function classMethodForAction($action_name, ?array $action_params = null);
 
-    abstract protected function actionExists($action_name, array $action_params = null);
+    abstract protected function actionExists($action_name, ?array $action_params = null);
 
     protected function beforeExecute()
     {
@@ -506,7 +506,7 @@ abstract class lcController extends lcBaseController
      * @throws lcNotAvailableException
      * @throws lcRenderException
      */
-    public function forward(string $action_name, string $controller_name = null, $action_params = null)
+    public function forward(string $action_name, ?string $controller_name = null, $action_params = null)
     {
         $controller_name = !$controller_name ? $this->controller_name : $controller_name;
 
@@ -553,7 +553,7 @@ abstract class lcController extends lcBaseController
      * @deprecated The method is used by LC 1.4 projects
     */
 
-    public function setRootController(iFrontController $controller = null)
+    public function setRootController(?iFrontController $controller = null)
     {
         $this->root_controller = $controller;
     }
@@ -565,7 +565,7 @@ abstract class lcController extends lcBaseController
     public function forwardToControllerAction(lcController $controller_instance,
                                               string       $action_name,
                                                            $action_params = null,
-                                              lcController $parent_controller = null)
+                                              ?lcController $parent_controller = null)
     {
         // mark the start of the forward
         $this->render_time = microtime(true);
@@ -689,7 +689,7 @@ abstract class lcController extends lcBaseController
         $this->action_name = $action_name;
     }
 
-    public function setDecoratorView(iSupportsLayoutDecoration $view = null)
+    public function setDecoratorView(?iSupportsLayoutDecoration $view = null)
     {
         // LC 1.4 compatibility fixes:
         $params = [
@@ -750,7 +750,7 @@ abstract class lcController extends lcBaseController
         $this->event_dispatcher->registerProvider('controller.partial_view', $this, 'getPartialViewByEvent');
     }
 
-    protected function applyActionFilters(lcController $controller_instance, $controller_name, $action_name, array $action_params = null)
+    protected function applyActionFilters(lcController $controller_instance, $controller_name, $action_name, ?array $action_params = null)
     {
         if (!$this->action_filter_chain) {
             return false;
@@ -889,8 +889,8 @@ abstract class lcController extends lcBaseController
 
     protected function executeControllerFilterChain($controller_name, $controller_filename, $controller_context_type,
         $controller_context_name, $controller_parent_plugin_name,
-        $action_name, array $action_params = null,
-                                                    array $skip_filter_categories = null)
+        $action_name, ?array $action_params = null,
+                                                    ?array $skip_filter_categories = null)
     {
         return $this->action_filter_chain->execute($this, $controller_name, $action_name, $action_params, [
             'controller_context_name' => $controller_context_name,

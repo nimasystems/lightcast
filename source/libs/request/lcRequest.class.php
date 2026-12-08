@@ -297,7 +297,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
         $this->is_silent = $is_silent;
     }
 
-    public function __call($method, array $params = null)
+    public function __call($method, ?array $params = null)
     {
         // search in environment if method has the form 'getServerSoftware = SERVER_SOFTWARE'
         $prefix = 'get';
@@ -320,6 +320,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
         return $env[$str];
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($name)
     {
         if ($this->call_style == lcController::CALL_STYLE_REQRESP) {
@@ -337,6 +338,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
         $this->call_style = $call_style;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($name)
     {
         if ($this->call_style == lcController::CALL_STYLE_REQRESP) {
@@ -386,6 +388,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
      * Checks if Request has a parameter by its name
     */
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($name, $value)
     {
         throw new lcUnsupportedException('Changing env variables is not supported');
@@ -395,6 +398,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
      * sets the default request vars - before clearing globals
     */
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($name)
     {
         throw new lcUnsupportedException('Changing env variables is not supported');
@@ -499,7 +503,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
 
     public function serialize()
     {
-        return serialize([$this->env]);
+        return serialize($this->__serialize());
     }
 
     /*
@@ -509,7 +513,20 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
 
     public function unserialize($serialized)
     {
-        [$this->env] = unserialize($serialized);
+        $d = unserialize($serialized);
+        $this->__unserialize(is_array($d) ? $d : []);
+    }
+
+    // used instead of serialize()/unserialize() on PHP 7.4+ (Serializable, kept for payloads in the old
+    // "C:" format, is deprecated since PHP 8.1)
+    public function __serialize(): array
+    {
+        return [$this->env];
+    }
+
+    public function __unserialize(array $data): void
+    {
+        [$this->env] = $data;
     }
 
     /*
@@ -655,7 +672,7 @@ abstract class lcRequest extends lcResidentObj implements iProvidesCapabilities,
             case 'CGI_MODE':
                 return (substr(php_sapi_name(), 0, 3) == 'cgi');
             case 'HTTP_BASE':
-                return preg_replace('/^([^.])*/i', null, $this->_env('HTTP_HOST'));
+                return preg_replace('/^([^.])*/i', '', (string)$this->_env('HTTP_HOST'));
             case 'PATH_INFO':
 
                 $request_uri = $this->_env('REQUEST_URI');

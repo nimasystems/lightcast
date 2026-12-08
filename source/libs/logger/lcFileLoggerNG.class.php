@@ -146,7 +146,7 @@ class lcFileLoggerNG extends lcLogger
             lcDirs::create($dirname, true);
         }
 
-        $next = is_array($this->files) ? count($this->files) : null;
+        $next = is_array($this->files) ? count($this->files) : 0;
 
         $this->files[$next] = ['channel' => $channel, 'filename' => $full_filename];
 
@@ -238,7 +238,10 @@ class lcFileLoggerNG extends lcLogger
         $logs = $this->buffered_logs;
 
         if ($logs) {
-            $max_len = (int)ini_get('log_errors_max_len');
+            // log_errors_max_len was removed in PHP 8.1 (ini_get() returns false, a 0 chunk size wrote nothing):
+            // 1024 is PHP 7.4's default
+            $max_len = ini_get('log_errors_max_len');
+            $max_len = $max_len === false ? 1024 : (int)$max_len;
 
             foreach ($logs as $filename => $logs1) {
 

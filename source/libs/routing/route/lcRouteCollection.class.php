@@ -25,12 +25,12 @@
 
 class lcRouteCollection extends lcBaseCollection implements ArrayAccess
 {
-    public function connect($name, $route, array $params = null, array $requirements = null)
+    public function connect($name, $route, ?array $params = null, ?array $requirements = null)
     {
         parent::appendColl(new lcNamedRoute($name, $route, $params, $requirements));
     }
 
-    public function prepend($name, $route, array $params = null, array $requirements = null)
+    public function prepend($name, $route, ?array $params = null, ?array $requirements = null)
     {
         $all = $this->list;
 
@@ -87,6 +87,7 @@ class lcRouteCollection extends lcBaseCollection implements ArrayAccess
         return false;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         $this->first();
@@ -105,11 +106,13 @@ class lcRouteCollection extends lcBaseCollection implements ArrayAccess
         return null;
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
         throw new lcUnsupportedException('Cannot change collection params');
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
         throw new lcUnsupportedException('Cannot change collection params');

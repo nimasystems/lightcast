@@ -93,7 +93,7 @@ class lcFrontWebController extends lcFrontController
      * @param array|null $params
      * @return bool
      */
-    protected function shouldDispatch($controller_name, $action_name, array $params = null): bool
+    protected function shouldDispatch($controller_name, $action_name, ?array $params = null): bool
     {
         // security.csrf: a request from another site that would change data is refused
         if (!$this->isCsrfAllowed($controller_name, $action_name, $params)) {
@@ -112,7 +112,7 @@ class lcFrontWebController extends lcFrontController
      * @param array|null $params
      * @return bool
      */
-    protected function isCsrfAllowed($controller_name, $action_name, array $params = null)
+    protected function isCsrfAllowed($controller_name, $action_name, ?array $params = null)
     {
         $mode = lcCsrfGuard::parseMode($this->configuration['security.csrf.check']);
         $request = $this->request;
@@ -275,7 +275,7 @@ class lcFrontWebController extends lcFrontController
      * @throws lcNotAvailableException
      * @throws lcRenderException
      */
-    protected function handleControllerNotReachable($controller_name, $action_name = null, array $action_params = null, array $options = null)
+    protected function handleControllerNotReachable($controller_name, $action_name = null, ?array $action_params = null, ?array $options = null)
     {
         parent::handleControllerNotReachable($controller_name, $action_params, $options);
 

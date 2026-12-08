@@ -175,7 +175,7 @@ abstract class lcTaskController extends lcController implements iDebuggable
         }
 
         // run before execute
-        call_user_func_array([$this, 'beforeExecute'], $action_params);
+        call_user_func_array([$this, 'beforeExecute'], array_values($action_params));
 
         // call the action
         $action = $this->classMethodForAction($action_name, $action_params);
@@ -186,12 +186,12 @@ abstract class lcTaskController extends lcController implements iDebuggable
         }
 
         // run after execute
-        call_user_func_array([$this, 'afterExecute'], $action_params);
+        call_user_func_array([$this, 'afterExecute'], array_values($action_params));
 
         return $this->action_result;
     }
 
-    protected function actionExists($action_name, array $action_params = null)
+    protected function actionExists($action_name, ?array $action_params = null)
     {
         /*
          * We need to make this call with both is_callable, method_exists
@@ -208,7 +208,7 @@ abstract class lcTaskController extends lcController implements iDebuggable
         return is_callable([$this, $method_name]) && method_exists($this, $method_name);
     }
 
-    protected function classMethodForAction($action_name, array $action_params = null)
+    protected function classMethodForAction($action_name, ?array $action_params = null)
     {
         return 'executeTask';
     }

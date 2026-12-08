@@ -91,7 +91,7 @@ abstract class lcHtmlBaseTag extends lcObj implements iAsHTML
         return $this;
     }
 
-    public function __call($method, array $params = null)
+    public function __call($method, ?array $params = null)
     {
         if (lcStrings::startsWith($method, 'set') && (is_string($params) || is_numeric($params))) {
             $tmp = lcInflector::controllerize(substr($method, 3, strlen($method)));

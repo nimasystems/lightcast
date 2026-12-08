@@ -26,7 +26,7 @@ class lcTestChainFilter extends lcActionFilter
     }
 
     protected function applyFilter(lcController $parent_controller, string $controller_name, string $action_name,
-                                   array $request_params = null, array $controller_context = null)
+                                   ?array $request_params = null, ?array $controller_context = null)
     {
         $this->calls++;
         return $this->result;

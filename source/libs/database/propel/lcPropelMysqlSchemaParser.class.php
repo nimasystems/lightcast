@@ -25,7 +25,7 @@ declare(strict_types=1);
 class lcPropelMysqlSchemaParser extends MysqlSchemaParser
 {
     // we need to redefine this method so VIEWs are also parsed
-    public function parse(Database $database, Task $task = null): int
+    public function parse(Database $database, ?Task $task = null): int
     {
         $this->addVendorInfo = $this->getGeneratorConfig()->getBuildProperty('addVendorInfo');
 
@@ -203,7 +203,7 @@ class lcPropelMysqlSchemaParser extends MysqlSchemaParser
 
         if ($desc) {
             if (!$this->isUtf8($desc))
-                $desc = utf8_encode($desc);
+                $desc = mb_convert_encoding($desc, 'UTF-8', 'ISO-8859-1');
             $column->setDescription($desc);
         }
 

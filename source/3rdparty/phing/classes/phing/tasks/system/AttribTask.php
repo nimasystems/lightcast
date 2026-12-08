@@ -49,6 +49,9 @@ class AttribTask extends ApplyTask
 
     private $attr = false;
 
+    // set in the constructor, never read (ApplyTask's level is $loglevel)
+    private $logLevel;
+
     public function init()
     {
         parent::init();

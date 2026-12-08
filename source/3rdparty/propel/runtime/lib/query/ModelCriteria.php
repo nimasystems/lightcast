@@ -934,7 +934,7 @@ class ModelCriteria extends Criteria
      */
     public function endUse()
     {
-        if (isset($this->aliases[$this->modelAlias])) {
+        if (isset($this->aliases[(string)$this->modelAlias])) {
             $this->removeAlias($this->modelAlias);
         }
         $primaryCriteria = $this->getPrimaryCriteria();
@@ -2229,7 +2229,7 @@ class ModelCriteria extends Criteria
     }
 
     /**
-     * @param PropelPDO $con = null
+     * @param ?PropelPDO $con = null
      *
      * @return boolean
      */

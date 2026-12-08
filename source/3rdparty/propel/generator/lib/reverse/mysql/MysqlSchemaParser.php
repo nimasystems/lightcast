@@ -71,7 +71,7 @@ class MysqlSchemaParser extends BaseSchemaParser
     /**
      *
      */
-    public function parse(Database $database, Task $task = null)
+    public function parse(Database $database, ?Task $task = null)
     {
         $this->addVendorInfo = $this->getGeneratorConfig()->getBuildProperty('addVendorInfo');
 
@@ -255,7 +255,7 @@ class MysqlSchemaParser extends BaseSchemaParser
 
         if ($desc) {
             if (!$this->isUtf8($desc))
-                $desc = utf8_encode($desc);
+                $desc = mb_convert_encoding($desc, 'UTF-8', 'ISO-8859-1');
             $column->setDescription($desc);
         }
 

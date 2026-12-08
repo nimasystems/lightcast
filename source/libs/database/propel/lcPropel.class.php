@@ -59,12 +59,12 @@ class lcPropel extends Propel
             null;
     }
 
-    public static function setI18n(lcI18n $i18n = null)
+    public static function setI18n(?lcI18n $i18n = null)
     {
         self::$i18n = $i18n;
     }
 
-    public static function setCache(iCacheStore $cache = null, $cache_key = null)
+    public static function setCache(?iCacheStore $cache = null, $cache_key = null)
     {
         self::$cache = $cache;
         self::$cache_key = $cache_key;

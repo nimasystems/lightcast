@@ -61,17 +61,17 @@ class lcUnicode
 
     public static function strpos($haystack, $needle, $offset = null, $encoding = 'UTF8')
     {
-        return self::$has_mb ? mb_strpos($haystack, $needle, $offset, $encoding) : strpos($haystack, $needle, $offset);
+        return self::$has_mb ? mb_strpos($haystack, $needle, ($offset === null ? 0 : $offset), $encoding) : strpos($haystack, $needle, ($offset === null ? 0 : $offset));
     }
 
     public static function stripos($haystack, $needle, $offset = null, $encoding = 'UTF8')
     {
-        return self::$has_mb ? mb_stripos($haystack, $needle, $offset, $encoding) : stripos($haystack, $needle, $offset);
+        return self::$has_mb ? mb_stripos($haystack, $needle, ($offset === null ? 0 : $offset), $encoding) : stripos($haystack, $needle, ($offset === null ? 0 : $offset));
     }
 
     public static function strripos($haystack, $needle, $offset = null, $encoding = 'UTF8')
     {
-        return self::$has_mb ? mb_strripos($haystack, $needle, $offset, $encoding) : strripos($haystack, $needle, $offset);
+        return self::$has_mb ? mb_strripos($haystack, $needle, ($offset === null ? 0 : $offset), $encoding) : strripos($haystack, $needle, ($offset === null ? 0 : $offset));
     }
 }
 

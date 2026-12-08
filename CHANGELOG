@@ -1,5 +1,35 @@
 LIGHTCAST CHANGELOG:
 
+2.0.4 /2026-12-08/
+
+Runs on PHP 7.4-8.5 (CI tests both ends; hosts on either work from the same release). The PHP 8 work of 1.5.36 and 1.5.37, ported to the 2.0 line; PHP 7.4 behaviour is unchanged.
+
+Fixes (PHP 8):
+- Explicit nullable parameters and canonical casts throughout (also in the Propel generator templates and the code they emit); return types of the internal interfaces (ArrayAccess, Iterator, Countable ...) declared with #[\ReturnTypeWillChange] where the 2.0 code had none.
+- Serializable classes (lcRequest, lcWebRequest, lcConfigurationHolder, lcValidatorFailure, lcInternalTranslationSource) get __serialize()/__unserialize(); old "C:" payloads still load; a corrupt payload loads empty.
+- Vendored Propel and Phing: PropelPDO::query() and lcPropelConnection::query() signatures (a fatal at load on PHP 8), declared properties instead of dynamic ones, implode() argument order, no ArrayIterator over an object, generator deprecations (enum columns, validators, strftime in the table map header). Model generation and the generated om/ classes run without errors or deprecations on 7.4 and 8.5. The propel task no longer fails after Phing has run (fclose() on closed streams).
+- CONTROLLER: lcWebController, lcWebServiceController and lcTaskController pass the action params positionally (on PHP 8 string keys became named arguments: "Unknown named parameter").
+- ERRORS: error types excluded by error_reporting() (an "@", deprecations outside debug) are ignored on PHP 8 instead of thrown; error_reporting and assertion setup work on PHP 8; no warning on PHP 8.5 when a raw "HTTP/..." status line was sent before the error response.
+- Removed and deprecated functions replaced: utf8_encode()/utf8_decode(), lcg_value(), each(), create_function(), xml_set_object(), xml_parser_free(); lcDateTime::strftime() keeps the strftime() output (locale included) without the 8.1 deprecation.
+- UTILS: lcStrings::url_slug() takes the string as UTF-8 on PHP 8 (encoding detection read ASCII or Cyrillic as UTF-16 on 8.1+); PHP 7 slugs are byte-identical.
+- LOGGER: lcFileLoggerNG writes the buffered web request logs on PHP 8 (log_errors_max_len is gone since 8.1; falls back to 1024).
+- Null to internal functions (8.1) and null array offsets (8.5) on the request, routing, view, HTML tag, database and logger paths. lcCurl calls curl_close() on PHP 7 only.
+- Vendored PHPMailer 6.1.4 -> 6.12.0 (no local patches); boot/bootstrap.php also loads OAuthTokenProvider.php.
+- composer.json: symfony/dotenv ^5.2 || ^6.0 || ^7.0 || ^8.0 and paragonie/halite ^4 || ^5.
+
+Fixes (all PHP versions):
+- PROPEL: lcPropelTableMapBuilder no longer fails (TypeError under strict_types) for a table without the Lightcast context attributes.
+- DATABASE: lcPropelConnection::quoteTrimmed() quotes integers and other scalars (a TypeError under strict_types).
+
+Tests: the 1.5 regression checks ported (controller dispatch, serialization, error handling, Propel query/generation/task, url_slug, log flush, error response, null arguments, PHPMailer); 504 checks on 7.4, 496 on 8.5.
+
+Upgrade notes:
+- Regenerate the Propel om/ classes. Old generated code calls strftime() directly, which on PHP 8.5 in debug mode throws (deprecation). The regenerated code is valid on 7.4 and on older framework releases.
+- Serialized framework objects are now written in the "O:" (__serialize) format, also on PHP 7.4. After upgrading nothing is needed: old "C:" payloads still load (a cache flush is optional; clearing sessions would only log every user out). After rolling back to an older release, clear caches and sessions: an older release cannot read the new "O:" format (file cache and sessions throw, the Redis cache misses).
+- On PHP 8 outside debug mode, error types excluded by the host's error_reporting() (deprecations included) are ignored instead of thrown. PHP 7.4 behaviour is unchanged.
+- strftime() is still used (deprecated since 8.1, removed in PHP 9): replacing it is a follow-up.
+- From PHP 8.3 a failed assert() in debug mode throws AssertionError only with zend.assertions=1.
+
 2.0.3 /2026-12-05/
 
 Security:

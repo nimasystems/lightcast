@@ -89,7 +89,7 @@ abstract class lcRoute extends lcObj
         return $this->requirements;
     }
 
-    public function setRequirements(array $requirements = null)
+    public function setRequirements(?array $requirements = null)
     {
         $this->requirements = $requirements;
     }
@@ -106,12 +106,12 @@ abstract class lcRoute extends lcObj
         return $this->options;
     }
 
-    public function setOptions(array $options = null)
+    public function setOptions(?array $options = null)
     {
         $this->options = $options;
     }
 
-    public function setContext($context, array $live_params = null)
+    public function setContext($context, ?array $live_params = null)
     {
         $this->context = $context;
         $this->live_params = $live_params;
@@ -318,7 +318,7 @@ abstract class lcRoute extends lcObj
                 $type = self::SEP_TYPE_TEXT;
                 $new_route .= $route_param;
 
-                $compare_regex[] = preg_quote($route_param);
+                $compare_regex[] = preg_quote((string)$route_param);
             }
 
             // add the value to the current route token
@@ -578,7 +578,7 @@ abstract class lcRoute extends lcObj
         return $this->default_params;
     }
 
-    public function setDefaultParams(array $default_params = null)
+    public function setDefaultParams(?array $default_params = null)
     {
         $this->default_params = $default_params;
     }

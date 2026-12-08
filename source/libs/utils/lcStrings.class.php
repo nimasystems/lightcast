@@ -93,7 +93,7 @@ class lcStrings
 
         foreach ($separators as $sep) {
 
-            if (strstr($locale, $sep)) {
+            if (strstr((string)$locale, $sep)) {
                 $sel_sep = $sep;
                 break;
             }
@@ -691,7 +691,11 @@ class lcStrings
     public static function url_slug($str, $options = [])
     {
         // Make sure string is in UTF-8 and strip invalid UTF-8 characters
-        $str = mb_convert_encoding((string)$str, 'UTF-8', mb_list_encodings());
+        // PHP 8 detects even-length ASCII or Cyrillic as UTF-16 over mb_list_encodings() ('cafe' became '慣敦'),
+        // so there the string is taken as UTF-8. PHP 7 keeps its detection: its slugs stay byte-identical.
+        $str = PHP_VERSION_ID < 80000 ?
+            mb_convert_encoding((string)$str, 'UTF-8', mb_list_encodings()) :
+            mb_convert_encoding((string)$str, 'UTF-8', 'UTF-8');
 
         $defaults = [
             'delimiter' => '-',
@@ -839,7 +843,7 @@ class lcStrings
 
     public static function utf8_strlen($string)
     {
-        return strlen(utf8_decode($string));
+        return strlen(mb_convert_encoding($string, 'ISO-8859-1', 'UTF-8'));
     }
 
     public static function prettyTrim($string, $len = 100, $formater = '..')
@@ -912,7 +916,7 @@ class lcStrings
 
         // normalise -ve offsets (we could use a tail anchored pattern, but they are horribly slow!)
         if ($offset < 0) {
-            $strlen = strlen(utf8_decode($str));        // see notes
+            $strlen = strlen(mb_convert_encoding($str, 'ISO-8859-1', 'UTF-8'));        // see notes
             $offset = $strlen + $offset;
             if ($offset < 0) {
                 $offset = 0;
@@ -938,7 +942,7 @@ class lcStrings
             $length_pattern = '(.*)$';                  // the rest of the string
         } else {
             if (!isset($strlen)) {
-                $strlen = strlen(utf8_decode($str));    // see notes
+                $strlen = strlen(mb_convert_encoding($str, 'ISO-8859-1', 'UTF-8'));    // see notes
             }
 
             if ($offset > $strlen) {

@@ -9,7 +9,9 @@
  */
 
 $literal = new ReflectionMethod('lcWebResponse', 'pregLiteral');
-$literal->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $literal->setAccessible(true);
+}
 
 $js = "var s = 'a1b'.replace(/(\\d)/, '\$1\$1'); var p = 'C:\\\\tmp'; \$('#x').hide();";
 $html = '<html><head></head><body class="home" data-page="1"><p>x</p></body></html>';

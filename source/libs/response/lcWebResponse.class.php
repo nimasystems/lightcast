@@ -367,11 +367,11 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
         $this->add_ref_canonical = $add_ref_canonical;
     }
 
-    public function sendChunkedStream($uri, $mimetype = 'application/binary', array $options = null)
+    public function sendChunkedStream($uri, $mimetype = 'application/binary', ?array $options = null)
     {
         $cnt = 0;
         $resource = (isset($options['stream_context']) ? $options['stream_context'] : null);
-        $handle = $resource ? fopen($uri, 'r', null, $resource) : fopen($uri, 'r');
+        $handle = $resource ? fopen($uri, 'r', false, $resource) : fopen($uri, 'r');
 
         if ($handle === false) {
             return false;
@@ -1354,7 +1354,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
         return $this->content_hreflangs;
     }
 
-    public function setContentHreflangs(array $content_hreflangs = null)
+    public function setContentHreflangs(?array $content_hreflangs = null)
     {
         $this->content_hreflangs = $content_hreflangs;
     }
@@ -1499,7 +1499,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
      * @param string|null $tag
      * @return void
      */
-    public function setJavascriptCode(string $code, string $tag = null)
+    public function setJavascriptCode(string $code, ?string $tag = null)
     {
         $tag = $tag ?: 'js_' . lcStrings::randomString(20);
         $this->javascript_code = [$tag => $code];
@@ -1510,7 +1510,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
      * @param string|null $tag
      * @return void
      */
-    public function addJavascriptCode(string $code, string $tag = null)
+    public function addJavascriptCode(string $code, ?string $tag = null)
     {
         $tag = $tag ? $tag : 'js_' . lcStrings::randomString(20);
         $this->javascript_code[$tag] = $code;
@@ -1535,7 +1535,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
      * @param array|null $other_attribs
      * @return void
      */
-    public function javascript($src, $type = null, $language = null, bool $at_end = false, array $other_attribs = null)
+    public function javascript($src, $type = null, $language = null, bool $at_end = false, ?array $other_attribs = null)
     {
         $at_end = !$this->js_at_start_forced && ($at_end || $this->js_at_end_forced);
         $this->setJs($src, [
@@ -1554,7 +1554,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
      * @param array|null $attributes
      * @return void
      */
-    public function setJavascript($src, $type = null, $language = null, $at_end = false, array $attributes = null)
+    public function setJavascript($src, $type = null, $language = null, $at_end = false, ?array $attributes = null)
     {
         $this->setJs($src, [
             'type' => $type,
@@ -1569,7 +1569,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
      * @param array|null $options
      * @return void
      */
-    public function setJs($src, array $options = null)
+    public function setJs($src, ?array $options = null)
     {
         $type = $options['type'] ?? 'text/javascript';
         $language = $options['language'] ?? 'javascript';
@@ -1640,7 +1640,7 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
      * @param array|null $other_attribs
      * @return void
      */
-    public function prependJavascript($src, $type = null, $language = null, bool $at_end = false, array $other_attribs = null)
+    public function prependJavascript($src, $type = null, $language = null, bool $at_end = false, ?array $other_attribs = null)
     {
         $this->setJs($src, array_filter([
             'prepend' => true,

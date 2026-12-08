@@ -28,14 +28,14 @@ class lcDataObj extends lcObj implements ArrayAccess, JsonSerializable
      */
     protected $data;
 
-    public function __construct(array $data = null)
+    public function __construct(?array $data = null)
     {
         parent::__construct();
 
         $this->setData($data);
     }
 
-    public function __call($method, array $params = null): ?bool
+    public function __call($method, ?array $params = null): ?bool
     {
         $sub = substr($method, 0, 3);
 
@@ -88,6 +88,7 @@ class lcDataObj extends lcObj implements ArrayAccess, JsonSerializable
      * @return mixed Can return all value types.
      * @since 5.0.0
      */
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         return (isset($this->data[$offset]) ? $this->data[$offset] : null);
@@ -105,6 +106,7 @@ class lcDataObj extends lcObj implements ArrayAccess, JsonSerializable
      * @return void
      * @since 5.0.0
      */
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
         $this->data[$offset] = $value;
@@ -119,6 +121,7 @@ class lcDataObj extends lcObj implements ArrayAccess, JsonSerializable
      * @return void
      * @since 5.0.0
      */
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
         unset($this->data[$offset]);

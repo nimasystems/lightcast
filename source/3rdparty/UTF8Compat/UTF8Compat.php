@@ -129,7 +129,7 @@ function utf8_check($Str)
  */
 function utf8_strlen($string)
 {
-    return strlen(utf8_decode($string));
+    return strlen(mb_convert_encoding($string, 'ISO-8859-1', 'UTF-8'));
 }
 
 /**
@@ -182,7 +182,7 @@ function utf8_substr($str, $offset, $length = null)
 
     // normalise -ve offsets (we could use a tail anchored pattern, but they are horribly slow!)
     if ($offset < 0) {
-        $strlen = strlen(utf8_decode($str));        // see notes
+        $strlen = strlen(mb_convert_encoding($str, 'ISO-8859-1', 'UTF-8'));        // see notes
         $offset = $strlen + $offset;
         if ($offset < 0) $offset = 0;
     }
@@ -203,7 +203,7 @@ function utf8_substr($str, $offset, $length = null)
         $length_pattern = '(.*)$';                  // the rest of the string
     } else {
 
-        if (!isset($strlen)) $strlen = strlen(utf8_decode($str));    // see notes
+        if (!isset($strlen)) $strlen = strlen(mb_convert_encoding($str, 'ISO-8859-1', 'UTF-8'));    // see notes
         if ($offset > $strlen) return '';           // another trivial case
 
         if ($length > 0) {

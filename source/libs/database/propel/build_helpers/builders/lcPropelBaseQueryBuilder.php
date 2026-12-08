@@ -214,7 +214,7 @@ class lcPropelBaseQueryBuilder extends QueryBuilder
      *
      * @param string|null \$scope The scope to fetch the data from the VIEW (global or view)
      * @param int|null \$website_id The website_id if a view scope is requested
-     * @param int|null $app_id The app_id if a view scope is requested
+     * @param int|null \$app_id The app_id if a view scope is requested
      * @param array|null \$columns Custom columns in the form of:
      *
      * array(
@@ -225,7 +225,7 @@ class lcPropelBaseQueryBuilder extends QueryBuilder
      */
     public function joinDataView(\$scope = 'global', \$website_id = null,
                                 \$app_id = null,
-                                 array \$columns = null)
+                                 ?array \$columns = null)
     {
         \$tblmap = \$this->getTableMap();
         \$data_table_name = \$tblmap->getPhpName() . 'Data';

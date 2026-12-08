@@ -101,7 +101,7 @@ class PlainPHPUnitResultFormatter extends PHPUnitResultFormatter
      * @param PHPUnit_Framework_Test $test
      * @param Exception $e
      */
-    private function formatError($type, PHPUnit_Framework_Test $test, Exception $e = null)
+    private function formatError($type, PHPUnit_Framework_Test $test, ?Exception $e = null)
     {
         if ($test != null) {
             $this->endTest($test, time());

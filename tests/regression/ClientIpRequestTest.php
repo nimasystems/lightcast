@@ -10,7 +10,9 @@ $_SERVER['HTTP_X_FORWARDED_FOR'] = '6.6.6.6, 198.51.100.20';
 $_SERVER['HTTP_CLIENT_IP'] = '9.9.9.9';
 
 $init = new ReflectionMethod('lcRequest', 'initializeEnvironment');
-$init->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $init->setAccessible(true);
+}
 
 $r = new lcWebRequest();
 $init->invoke($r);

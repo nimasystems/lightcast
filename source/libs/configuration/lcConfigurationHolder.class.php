@@ -84,7 +84,7 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
      * @param array|null $values
      * @return void
      */
-    public function setNamespace($namespace, array $values = null)
+    public function setNamespace($namespace, ?array $values = null)
     {
         $this->config_namespaces[$namespace] = $values ?: [];
 
@@ -133,6 +133,7 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
      * @param $offset
      * @return mixed|null
      */
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         if (!$this->offsetExists($offset)) {
@@ -160,6 +161,7 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
      * @param $value
      * @return false
      */
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value): bool
     {
         return false;
@@ -169,6 +171,7 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
      * @param $offset
      * @return false
      */
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset): bool
     {
         return false;
@@ -179,12 +182,7 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
      */
     public function serialize(): ?string
     {
-        $tmp = [
-            $this->config_namespaces,
-            $this->idx,
-        ];
-
-        return serialize($tmp);
+        return serialize($this->__serialize());
     }
 
     /**
@@ -193,7 +191,25 @@ class lcConfigurationHolder extends lcObj implements ArrayAccess, Serializable
      */
     public function unserialize($data)
     {
-        [$this->config_namespaces, $this->idx] = unserialize($data);
+        $d = unserialize($data);
+        $this->__unserialize(is_array($d) ? $d : []);
+    }
+
+    // used instead of serialize()/unserialize() on PHP 7.4+ (Serializable, kept for payloads in the old
+    // "C:" format, is deprecated since PHP 8.1)
+    public function __serialize(): array
+    {
+        return [
+            $this->config_namespaces,
+            $this->idx,
+        ];
+    }
+
+    public function __unserialize(array $data): void
+    {
+        // typed properties: a corrupt or empty payload loads empty
+        $this->config_namespaces = isset($data[0]) && is_array($data[0]) ? $data[0] : [];
+        $this->idx = isset($data[1]) && is_array($data[1]) ? $data[1] : [];
     }
 
 }

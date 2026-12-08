@@ -21,7 +21,9 @@ class lcTestKeysConfig extends lcConfiguration
 
 $c = (new ReflectionClass('lcTestKeysConfig'))->newInstanceWithoutConstructor();
 $p = new ReflectionProperty('lcConfiguration', 'configuration');
-$p->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $p->setAccessible(true);
+}
 $p->setValue($c, ['db' => ['password' => 'pw', 'port' => 0], 'flag' => false]);
 
 lc_assert_same('nested get', 'pw', $c->get('db.password'));

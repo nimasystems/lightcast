@@ -283,7 +283,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
         return $this->environments;
     }
 
-    public function setEnvironments(array $environments = null)
+    public function setEnvironments(?array $environments = null)
     {
         $this->environments = $environments;
     }
@@ -324,6 +324,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
      * @param $offset
      * @return null
      */
+    #[\ReturnTypeWillChange]
     public function offsetExists($offset)
     {
         return $this->has($offset);
@@ -344,6 +345,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
      * @param $offset
      * @return null
      */
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         return $this->get($offset);
@@ -376,6 +378,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
      * @param $value
      * @return mixed
      */
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
         return $this->set($offset, $value);
@@ -413,6 +416,7 @@ abstract class lcConfiguration extends lcSysObj implements ArrayAccess, iCacheab
      * @param $offset
      * @return mixed
      */
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
         return $this->remove($offset);

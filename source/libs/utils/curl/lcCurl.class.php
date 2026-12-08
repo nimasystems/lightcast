@@ -156,7 +156,7 @@ class lcCurl extends lcObj
         $this->referer = $referer;
     }
 
-    public function setPost(array $post_fields = null)
+    public function setPost(?array $post_fields = null)
     {
         $this->post = true;
         $this->post_fields = isset($post_fields) ? $post_fields : [];
@@ -261,7 +261,10 @@ class lcCurl extends lcObj
             $this->response = curl_exec($s);
             $this->http_status = curl_getinfo($s, CURLINFO_HTTP_CODE);
 
-            curl_close($s);
+            // a no-op since PHP 8.0, deprecated in 8.5
+            if (PHP_VERSION_ID < 80000) {
+                curl_close($s);
+            }
 
             $this->has_requested = true;
         } catch (Exception $e) {

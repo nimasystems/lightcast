@@ -7,7 +7,7 @@ class lcValidatorFailure implements Serializable, JsonSerializable
     protected $message;
     protected $extra_data;
 
-    public function __construct($name, $failure_message, lcValidator $validator = null, array $extra_data = null)
+    public function __construct($name, $failure_message, ?lcValidator $validator = null, ?array $extra_data = null)
     {
         $this->name = $name;
         $this->message = $failure_message;
@@ -20,7 +20,7 @@ class lcValidatorFailure implements Serializable, JsonSerializable
         return $this->extra_data;
     }
 
-    public function setExtraData(array $data = null)
+    public function setExtraData(?array $data = null)
     {
         $this->extra_data = $data;
     }
@@ -44,16 +44,28 @@ class lcValidatorFailure implements Serializable, JsonSerializable
 
     public function serialize()
     {
-        return serialize([
-            'name' => $this->name,
-            'message' => $this->message,
-            'extra_data' => $this->extra_data,
-        ]);
+        return serialize($this->__serialize());
     }
 
     public function unserialize($serialized)
     {
-        $serialized = unserialize($serialized);
+        $d = unserialize($serialized);
+        $this->__unserialize(is_array($d) ? $d : []);
+    }
+
+    // used instead of serialize()/unserialize() on PHP 7.4+ (Serializable, kept for payloads in the old
+    // "C:" format, is deprecated since PHP 8.1)
+    public function __serialize(): array
+    {
+        return [
+            'name' => $this->name,
+            'message' => $this->message,
+            'extra_data' => $this->extra_data,
+        ];
+    }
+
+    public function __unserialize(array $serialized): void
+    {
         $this->message = isset($serialized['message']) ? $serialized['message'] : null;
         $this->name = isset($serialized['name']) ? $serialized['name'] : null;
         $this->extra_data = isset($serialized['extra_data']) ? $serialized['extra_data'] : null;
@@ -61,6 +73,7 @@ class lcValidatorFailure implements Serializable, JsonSerializable
 
     #pragma mark - JsonSerializable
 
+    #[\ReturnTypeWillChange]
     public function jsonSerialize()
     {
         return json_encode([

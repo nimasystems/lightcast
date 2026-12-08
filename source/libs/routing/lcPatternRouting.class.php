@@ -339,7 +339,7 @@ class lcPatternRouting extends lcRouting implements iRouteBasedRouting, iCacheab
         return $path;
     }
 
-    protected function updateCurrentInternalUri($name, array $params = null)
+    protected function updateCurrentInternalUri($name, ?array $params = null)
     {
         $p = [];
 
@@ -459,7 +459,7 @@ class lcPatternRouting extends lcRouting implements iRouteBasedRouting, iCacheab
         return $this->current_route;
     }
 
-    public function generate(array $params = null, $absolute = false, $name = null, $append_prefix = true)
+    public function generate(?array $params = null, $absolute = false, $name = null, $append_prefix = true)
     {
         $ret = null;
 

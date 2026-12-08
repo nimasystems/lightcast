@@ -283,7 +283,7 @@ class lcHTMLTemplateViewFilter extends lcViewFilter
      * @return bool|mixed|null|string
      * @warning Leave as public for PHP 5.3x compatibility (some methods are calling from lambdas below)
      */
-    public function parseParam($query, $param, array $all_params = null)
+    public function parseParam($query, $param, ?array $all_params = null)
     {
         $p = explode(':', $param);
 

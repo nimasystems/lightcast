@@ -720,7 +720,8 @@ class lcErrorHandler extends lcResidentObj implements iProvidesCapabilities, iEr
 
         assert($exit_code > 0);
 
-        http_response_code($status_code);
+        // @: PHP 8.5 warns that it has no effect after a raw "HTTP/..." status header (it had none before either)
+        @http_response_code($status_code);
 
         if ($response) {
             // this might be an exception raised in the response send final moments
@@ -1076,6 +1077,11 @@ class lcErrorHandler extends lcResidentObj implements iProvidesCapabilities, iEr
     public function handlePHPError($errno, $errmsg, $filename, $linenum, $vars = null): bool
     {
         if (error_reporting() == 0) {
+            return true;
+        }
+
+        // silenced with @: on PHP 8 error_reporting() is then masked to the fatal error types, not 0
+        if (PHP_VERSION_ID >= 80000 && !(error_reporting() & $errno)) {
             return true;
         }
 

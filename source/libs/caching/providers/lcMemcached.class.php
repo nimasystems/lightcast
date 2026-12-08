@@ -31,7 +31,7 @@ class lcMemcached extends lcMemcache implements iCacheMultiStorage
         return $this->memcache_backend->getMulti($key);
     }
 
-    public function set($key, $value = null, array $options = null)
+    public function set($key, $value = null, ?array $options = null)
     {
         $lifetime = isset($options['lifetime']) ? $options['lifetime'] : null;
         return $this->memcache_backend->set($key, $value, $lifetime);

@@ -1,6 +1,6 @@
 # Lightcast PHP MVC Framework — 2.x
 
-**Version:** 2.0+ | **License:** GPL-3.0-or-later | **Requires:** PHP 7.4+
+**Version:** 2.0+ | **License:** GPL-3.0-or-later | **Requires:** PHP 7.4+ (tested on 7.4 and 8.5)
 
 Lightcast 2.x is a full-stack PHP MVC framework developed by [Nimasystems Ltd](https://www.nimasystems.com) for building enterprise-grade web applications, console tools, and web services. It is the successor to Lightcast 1.x and introduces PHP 7.4+ strict typing, PSR-4 namespaces throughout application code, and a formalized multi-application architecture.
 

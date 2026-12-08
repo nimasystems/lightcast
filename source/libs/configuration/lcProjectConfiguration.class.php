@@ -1240,19 +1240,26 @@ class lcProjectConfiguration extends lcConfiguration implements iSupportsDbModel
         // setup error reporting
         $display_errors = $this->isDebugging();
 
-        // setup error reporting
+        // setup error reporting (E_ALL includes E_STRICT, deprecated since PHP 8.4)
         if ($display_errors) {
-            error_reporting(E_ALL | E_STRICT);
+            error_reporting(E_ALL);
         } else {
-            error_reporting((E_ALL | E_STRICT) ^ E_DEPRECATED);
+            error_reporting(E_ALL ^ E_DEPRECATED);
         }
 
         ini_set('display_errors', (string)$display_errors);
 
-        assert_options(ASSERT_WARNING, 0);
-        assert_options(ASSERT_BAIL, 0);
-        assert_options(ASSERT_QUIET_EVAL, 1);
-        assert_options(ASSERT_ACTIVE, $display_errors);
+        if (PHP_VERSION_ID < 80300) {
+            assert_options(ASSERT_WARNING, 0);
+            assert_options(ASSERT_BAIL, 0);
+            if (PHP_VERSION_ID < 80000) {
+                assert_options(ASSERT_QUIET_EVAL, 1);
+            }
+            assert_options(ASSERT_ACTIVE, $display_errors);
+        } else if (!$display_errors && ini_get('zend.assertions') === '1') {
+            // assert_options() and the assert.* settings are deprecated since PHP 8.3
+            ini_set('zend.assertions', '0');
+        }
     }
 
     /**

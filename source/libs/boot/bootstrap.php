@@ -39,7 +39,7 @@ if (!version_compare(PHP_VERSION, '7.4', '>=')) {
 }
 
 // define the current lightcast version
-define('LIGHTCAST_VER', '2.0.3');
+define('LIGHTCAST_VER', '2.0.4');
 define('LC_VER_MAJOR', 2);
 define('LC_VER_MINOR', 0);
 define('LC_VER_BUILD', 0);
@@ -173,6 +173,7 @@ require ROOT . DS . 'source' . DS . 'libs' . DS . 'exceptions' . DS . 'lcInvalid
 
 // PHPMailer
 require_once ROOT . DS . 'source' . DS . '3rdparty' . DS . 'PHPMailer' . DS . 'src' . DS . 'Exception.php';
+require_once ROOT . DS . 'source' . DS . '3rdparty' . DS . 'PHPMailer' . DS . 'src' . DS . 'OAuthTokenProvider.php';
 require_once ROOT . DS . 'source' . DS . '3rdparty' . DS . 'PHPMailer' . DS . 'src' . DS . 'OAuth.php';
 require_once ROOT . DS . 'source' . DS . '3rdparty' . DS . 'PHPMailer' . DS . 'src' . DS . 'PHPMailer.php';
 require_once ROOT . DS . 'source' . DS . '3rdparty' . DS . 'PHPMailer' . DS . 'src' . DS . 'POP3.php';

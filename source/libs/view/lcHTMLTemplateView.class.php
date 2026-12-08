@@ -122,7 +122,7 @@ class lcHTMLTemplateView extends lcHTMLView implements ArrayAccess, iDebuggable,
 
     // left here for compatibility
 
-    public function setParams(array $params = null)
+    public function setParams(?array $params = null)
     {
         $this->params->setParams($params);
         return $this;
@@ -205,21 +205,25 @@ class lcHTMLTemplateView extends lcHTMLView implements ArrayAccess, iDebuggable,
         return $this->params->rawText($text);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetExists($name)
     {
         return $this->params->offsetExists($name);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetGet($name)
     {
         return $this->params->offsetGet($name);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetSet($name, $value)
     {
         $this->params->offsetSet($name, $value);
     }
 
+    #[\ReturnTypeWillChange]
     public function offsetUnset($name)
     {
         $this->params->offsetUnset($name);

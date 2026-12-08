@@ -40,7 +40,7 @@ abstract class lcBaseCollection extends lcObj
     * That is any Array or Object.
     */
 
-    public function __construct(array $data = null)
+    public function __construct(?array $data = null)
     {
         parent::__construct();
 
@@ -63,6 +63,7 @@ abstract class lcBaseCollection extends lcObj
      * @param $offset
      * @return mixed
      */
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         return $this->list->offsetGet($offset);
@@ -95,6 +96,7 @@ abstract class lcBaseCollection extends lcObj
     /**
      * @return mixed
      */
+    #[\ReturnTypeWillChange]
     public function current()
     {
         return $this->list->current();
@@ -124,6 +126,7 @@ abstract class lcBaseCollection extends lcObj
     /**
      * @return mixed
      */
+    #[\ReturnTypeWillChange]
     public function next()
     {
         return $this->list->current();
@@ -147,6 +150,7 @@ abstract class lcBaseCollection extends lcObj
         $this->rewind();
     }
 
+    #[\ReturnTypeWillChange]
     public function rewind()
     {
         $this->list->rewind();
@@ -256,6 +260,7 @@ abstract class lcBaseCollection extends lcObj
      * @param $offset
      * @return void
      */
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
         $this->list->offsetUnset($offset);
@@ -287,6 +292,7 @@ abstract class lcBaseCollection extends lcObj
     /**
      * @return int|string|null
      */
+    #[\ReturnTypeWillChange]
     public function key()
     {
         return $this->list->key();

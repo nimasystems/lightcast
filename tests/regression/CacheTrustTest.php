@@ -46,7 +46,9 @@ class lcTestRedisBackend
 $redis = new lcRedis();
 $backend = new lcTestRedisBackend();
 $bp = new ReflectionProperty('lcRedis', 'backend');
-$bp->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $bp->setAccessible(true);
+}
 $bp->setValue($redis, $backend);
 $redis->setOptions(['signing_key' => 'secret']);
 $redis->set('ok', ['x' => 2]);

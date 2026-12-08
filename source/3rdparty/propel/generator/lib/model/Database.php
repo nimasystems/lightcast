@@ -271,7 +271,7 @@ class Database extends ScopedElement
      */
     public function setHeavyIndexing($v)
     {
-        $this->heavyIndexing = (boolean)$v;
+        $this->heavyIndexing = (bool)$v;
     }
 
     /**
@@ -392,7 +392,7 @@ class Database extends ScopedElement
             $this->tablesByName[$tbl->getName()] = $tbl;
             $this->tablesByLowercaseName[strtolower($tbl->getName())] = $tbl;
             $this->tablesByPhpName[$tbl->getPhpName()] = $tbl;
-            if (strpos($tbl->getNamespace(), '\\') === 0) {
+            if (strpos((string)$tbl->getNamespace(), '\\') === 0) {
                 $tbl->setNamespace(substr($tbl->getNamespace(), 1));
             } else if ($namespace = $this->getNamespace()) {
                 if ($tbl->getNamespace() === null) {

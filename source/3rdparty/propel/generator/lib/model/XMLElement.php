@@ -8,8 +8,6 @@
  * @license    MIT License
  */
 
-require_once dirname(__FILE__) . '/VendorInfo.php';
-
 /**
  * An abstract class for elements represented by XML tags (e.g. Column, Table).
  *
@@ -191,7 +189,7 @@ abstract class XMLElement
         if (is_numeric($val)) {
             return (bool)$val;
         } else {
-            return (in_array(strtolower($val), ['true', 't', 'y', 'yes'], true) ? true : false);
+            return (in_array(strtolower((string)$val), ['true', 't', 'y', 'yes'], true) ? true : false);
         }
     }
 
@@ -216,3 +214,7 @@ abstract class XMLElement
         return sprintf('||%s||', $value);
     }
 }
+
+// after the class: VendorInfo extends XMLElement, and on PHP 8 XMLElement (Stringable through __toString())
+// is no longer declared before the code at the top of this file runs
+require_once dirname(__FILE__) . '/VendorInfo.php';

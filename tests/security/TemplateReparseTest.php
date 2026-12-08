@@ -27,14 +27,18 @@ class lcTestReparseConfig extends lcConfiguration
 
 $cfg = (new ReflectionClass('lcTestReparseConfig'))->newInstanceWithoutConstructor();
 $p = new ReflectionProperty('lcConfiguration', 'configuration');
-$p->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $p->setAccessible(true);
+}
 $p->setValue($cfg, ['db' => ['password' => 'S3cr3t-DB-pass']]);
 
 $view = (new ReflectionClass('lcHTMLTemplateView'))->newInstanceWithoutConstructor();
 $filter = (new ReflectionClass('lcHTMLTemplateViewFilter'))->newInstanceWithoutConstructor();
 foreach (['view' => $view, 'configuration' => $cfg] as $k => $v) {
     $rp = new ReflectionProperty('lcHTMLTemplateViewFilter', $k);
-    $rp->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $rp->setAccessible(true);
+    }
     $rp->setValue($filter, $v);
 }
 
@@ -48,13 +52,17 @@ $root->repeat('comments', ['author' => 'mallory3', 'body' => "forged \x02L\x02Lx
 $root->repeat('comments', ['author' => 'dollar', 'body' => 'cost $0 and \\1 kept']);
 
 $parse = new ReflectionMethod('lcHTMLTemplateViewFilter', 'parseNodeTemplate');
-$parse->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $parse->setAccessible(true);
+}
 ob_start();
 $out = lcHTMLTemplateViewFilter::restoreValues($parse->invoke($filter, $root, $tpl), false); // as applyFilter()
 $printed = ob_get_clean();
 
 $particles = new ReflectionMethod('lcHTMLTemplateView', 'parseParticles');
-$particles->setAccessible(true);
+if (PHP_VERSION_ID < 80100) {
+    $particles->setAccessible(true);
+}
 $final = lcHTMLTemplateViewFilter::restoreValues($particles->invoke($view, $out));
 
 lc_assert_same('no code ran while parsing', '', $printed);
@@ -74,14 +82,22 @@ lc_assert_true('repeat values with $0 and \\1 are inserted literally', strpos($f
 $full = function ($template, lcIterateParamHolder $params) use ($filter) {
     $v = (new ReflectionClass('lcHTMLTemplateView'))->newInstanceWithoutConstructor();
     $pp = new ReflectionProperty('lcHTMLTemplateView', 'particle_placeholders');
-    $pp->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $pp->setAccessible(true);
+    }
     $pp->setValue($v, []);
     $will = new ReflectionMethod('lcHTMLTemplateView', 'willApplyFilters');
-    $will->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $will->setAccessible(true);
+    }
     $did = new ReflectionMethod('lcHTMLTemplateView', 'didApplyFilters');
-    $did->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $did->setAccessible(true);
+    }
     $parse = new ReflectionMethod('lcHTMLTemplateViewFilter', 'parseNodeTemplate');
-    $parse->setAccessible(true);
+    if (PHP_VERSION_ID < 80100) {
+        $parse->setAccessible(true);
+    }
 
     $content = $will->invoke($v, $template);
     $content = lcHTMLTemplateViewFilter::restoreValues($parse->invoke($filter, $params, $content), false);

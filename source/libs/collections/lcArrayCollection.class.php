@@ -27,7 +27,7 @@ declare(strict_types=1);
  */
 class lcArrayCollection extends lcBaseCollection implements ArrayAccess
 {
-    public function __construct(array $values = null)
+    public function __construct(?array $values = null)
     {
         parent::__construct();
 
@@ -130,6 +130,7 @@ class lcArrayCollection extends lcBaseCollection implements ArrayAccess
      * @param $offset
      * @return mixed
      */
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         return $this->get($offset);
@@ -140,6 +141,7 @@ class lcArrayCollection extends lcBaseCollection implements ArrayAccess
      * @param $value
      * @return void
      */
+    #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
         $this->set($offset, $value);
@@ -149,6 +151,7 @@ class lcArrayCollection extends lcBaseCollection implements ArrayAccess
      * @param $offset
      * @return void
      */
+    #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
         $this->delete($offset);

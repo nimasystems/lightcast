@@ -76,6 +76,9 @@ class Phing
     /** PhingFile that we are using for configuration */
     private $buildFile = null;
 
+    /** Build file name to search for in the parent directories (-find) */
+    private $searchForThis;
+
     /** The build targets */
     private $targets = array();
 
@@ -170,7 +173,7 @@ class Phing
      * @see runBuild()
      * @throws Exception - if there is an error during build
      */
-    public static function start($args, array $additionalUserProperties = null)
+    public static function start($args, ?array $additionalUserProperties = null)
     {
 
         try {
@@ -922,7 +925,7 @@ class Phing
                 switch ($level) {
                     case 16384: // E_USER_DEPRECATED
                     case 8192: // E_DEPRECATED
-                    case E_STRICT:
+                    case 2048: // E_STRICT (the constant is deprecated since PHP 8.4)
                     case E_NOTICE:
                     case E_USER_NOTICE:
                         self::log($message, Project::MSG_VERBOSE);

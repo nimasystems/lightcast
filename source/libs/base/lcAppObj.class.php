@@ -97,7 +97,7 @@ abstract class lcAppObj extends lcResidentObj implements iI18nProvider, iLoggabl
         return $this->request;
     }
 
-    public function setRequest(lcRequest $request = null)
+    public function setRequest(?lcRequest $request = null)
     {
         $this->request = $request;
     }
@@ -112,7 +112,7 @@ abstract class lcAppObj extends lcResidentObj implements iI18nProvider, iLoggabl
         return $this->response;
     }
 
-    public function setResponse(lcResponse $response = null)
+    public function setResponse(?lcResponse $response = null)
     {
         $this->response = $response;
     }
@@ -123,7 +123,7 @@ abstract class lcAppObj extends lcResidentObj implements iI18nProvider, iLoggabl
     * @returns object lcRouting
     */
 
-    public function setRouter(lcRouting $routing = null)
+    public function setRouter(?lcRouting $routing = null)
     {
         $this->setRouting($routing);
     }
@@ -147,7 +147,7 @@ abstract class lcAppObj extends lcResidentObj implements iI18nProvider, iLoggabl
     /**
      * @param lcRouting|null $routing
      */
-    public function setRouting(lcRouting $routing = null)
+    public function setRouting(?lcRouting $routing = null)
     {
         $this->routing = $routing;
     }
@@ -160,7 +160,7 @@ abstract class lcAppObj extends lcResidentObj implements iI18nProvider, iLoggabl
         return $this->mailer;
     }
 
-    public function setMailer(lcMailer $mailer = null)
+    public function setMailer(?lcMailer $mailer = null)
     {
         $this->mailer = $mailer;
     }
@@ -173,7 +173,7 @@ abstract class lcAppObj extends lcResidentObj implements iI18nProvider, iLoggabl
         return $this->database_manager;
     }
 
-    public function setDatabaseManager(lcDatabaseManager $database_manager = null)
+    public function setDatabaseManager(?lcDatabaseManager $database_manager = null)
     {
         $this->database_manager = $database_manager;
     }
@@ -195,7 +195,7 @@ abstract class lcAppObj extends lcResidentObj implements iI18nProvider, iLoggabl
         return $this->storage;
     }
 
-    public function setStorage(lcStorage $storage = null)
+    public function setStorage(?lcStorage $storage = null)
     {
         $this->storage = $storage;
     }
@@ -208,7 +208,7 @@ abstract class lcAppObj extends lcResidentObj implements iI18nProvider, iLoggabl
         return $this->user;
     }
 
-    public function setUser(lcUser $user = null)
+    public function setUser(?lcUser $user = null)
     {
         $this->user = $user;
     }
@@ -228,7 +228,7 @@ abstract class lcAppObj extends lcResidentObj implements iI18nProvider, iLoggabl
         return $this->data_storage;
     }
 
-    public function setDataStorage(lcDataStorage $data_storage = null)
+    public function setDataStorage(?lcDataStorage $data_storage = null)
     {
         $this->data_storage = $data_storage;
     }
@@ -241,7 +241,7 @@ abstract class lcAppObj extends lcResidentObj implements iI18nProvider, iLoggabl
         return $this->cache;
     }
 
-    public function setCache(lcCacheStore $cache = null)
+    public function setCache(?lcCacheStore $cache = null)
     {
         $this->cache = $cache;
     }

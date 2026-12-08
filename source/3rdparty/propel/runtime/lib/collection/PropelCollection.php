@@ -95,9 +95,11 @@ class PropelCollection extends ArrayObject implements Serializable
      *
      * @return ArrayIterator
      */
+    #[\ReturnTypeWillChange]
     public function getIterator()
     {
-        $this->iterator = new ArrayIterator($this);
+        // over the collection's own storage, as ArrayIterator($this) was (deprecated since PHP 8.5)
+        $this->iterator = parent::getIterator();
 
         return $this->iterator;
     }
@@ -207,7 +209,7 @@ class PropelCollection extends ArrayObject implements Serializable
      */
     public function isOdd()
     {
-        return (boolean)($this->getInternalIterator()->key() % 2);
+        return (bool)($this->getInternalIterator()->key() % 2);
     }
 
     /**
@@ -392,6 +394,7 @@ class PropelCollection extends ArrayObject implements Serializable
     /**
      * @return string
      */
+    #[\ReturnTypeWillChange]
     public function serialize()
     {
         $repr = [
@@ -407,6 +410,7 @@ class PropelCollection extends ArrayObject implements Serializable
      *
      * @return void
      */
+    #[\ReturnTypeWillChange]
     public function unserialize($data)
     {
         $repr = unserialize($data);

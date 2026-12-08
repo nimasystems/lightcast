@@ -77,6 +77,9 @@ class PropelPhing
     /** PhingFile that we are using for configuration */
     private $buildFile = null;
 
+    /** Build file name to search for in the parent directories (-find) */
+    private $searchForThis;
+
     /** The build targets */
     private $targets = [];
 
@@ -173,7 +176,7 @@ class PropelPhing
      * @see execute()
      * @see runBuild()
      */
-    public static function start(array $args, array $additionalUserProperties = null): bool
+    public static function start(array $args, ?array $additionalUserProperties = null): bool
     {
         $m = new Phing();
         $m->execute($args);
@@ -906,7 +909,7 @@ class PropelPhing
                 switch ($level) {
                     case 16384: // E_USER_DEPRECATED
                     case 8192: // E_DEPRECATED
-                    case E_STRICT:
+                    case 2048: // E_STRICT (the constant is deprecated since PHP 8.4)
                     case E_NOTICE:
                     case E_USER_NOTICE:
                         self::log($message, Project::MSG_VERBOSE);
@@ -1370,7 +1373,7 @@ class PropelPhing
      * @param string|null $path
      * @return array
      */
-    public static function explodeIncludePath(string $path = null): array
+    public static function explodeIncludePath(?string $path = null): array
     {
         if (null === $path) {
             $path = get_include_path();

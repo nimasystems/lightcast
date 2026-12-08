@@ -86,7 +86,7 @@ class lcHTMLTemplateLayoutView extends lcHTMLTemplateView implements iSupportsLa
         }
 
         // decorate now
-        $decorator_content = str_replace($this->replacement_string, $this->decorate_content, $decorator_content);
+        $decorator_content = str_replace($this->replacement_string, (string)$this->decorate_content, $decorator_content);
 
         return $decorator_content;
     }

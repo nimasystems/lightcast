@@ -34,7 +34,7 @@ interface iConfigDataProvider
      * @param array|null $config_vars
      * @return mixed
      */
-    public function readConfigData($config_key, array $options = null, array $config_vars = null);
+    public function readConfigData($config_key, ?array $options = null, ?array $config_vars = null);
 
     /**
      * @param $config_key
@@ -42,5 +42,5 @@ interface iConfigDataProvider
      * @param array|null $options
      * @return mixed
      */
-    public function writeConfigData($config_key, array $config_data, array $options = null);
+    public function writeConfigData($config_key, array $config_data, ?array $options = null);
 }

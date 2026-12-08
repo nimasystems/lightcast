@@ -16,6 +16,8 @@
  */
 class VersionableBehaviorObjectBuilderModifier
 {
+    protected $queryClassname;
+
     /**
      * @var VersionableBehavior
      */
@@ -778,7 +780,7 @@ protected function computeDiff(\$fromVersion, \$toVersion, \$keys = 'columns', \
  *
  * @return PropelCollection|{$versionARClassname}[] List of {$versionARClassname} objects
  */
-public function getLastVersions(\$number = 10, \$criteria = null, PropelPDO \$con = null)
+public function getLastVersions(\$number = 10, \$criteria = null, ?PropelPDO \$con = null)
 {
     \$criteria = {$this->getVersionQueryClassName()}::create(null, \$criteria);
     \$criteria->addDescendingOrderByColumn({$versionPeer}::VERSION);

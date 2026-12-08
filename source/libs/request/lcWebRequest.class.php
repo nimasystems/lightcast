@@ -291,7 +291,7 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
         return $url;
     }
 
-    public function getCustomRequestClone(array $get = null, array $post = null, array $user_params = null, array $cookies = null, array $files = null)
+    public function getCustomRequestClone(?array $get = null, ?array $post = null, ?array $user_params = null, ?array $cookies = null, ?array $files = null)
     {
         $reqc = clone $this;
         $reqc->setGetVars($get);
@@ -301,27 +301,27 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
         return $reqc;
     }
 
-    public function setGetVars(array $vars = null)
+    public function setGetVars(?array $vars = null)
     {
         $this->get_params = new lcArrayCollection($vars);
     }
 
-    public function setPostVars(array $vars = null)
+    public function setPostVars(?array $vars = null)
     {
         $this->post_params = new lcArrayCollection($vars);
     }
 
-    public function setParamVars(array $vars = null)
+    public function setParamVars(?array $vars = null)
     {
         $this->params = new lcArrayCollection($vars);
     }
 
-    public function setPutVars(array $vars = null)
+    public function setPutVars(?array $vars = null)
     {
         $this->put_params = new lcArrayCollection($vars);
     }
 
-    public function setDeleteVars(array $vars = null)
+    public function setDeleteVars(?array $vars = null)
     {
         $this->delete_params = new lcArrayCollection($vars);
     }
@@ -516,7 +516,20 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
 
     public function serialize()
     {
-        return serialize([
+        return serialize($this->__serialize());
+    }
+
+    public function unserialize($serialized)
+    {
+        $d = unserialize($serialized);
+        $this->__unserialize(is_array($d) ? $d : []);
+    }
+
+    // used instead of serialize()/unserialize() on PHP 7.4+ (Serializable, kept for payloads in the old
+    // "C:" format, is deprecated since PHP 8.1)
+    public function __serialize(): array
+    {
+        return [
             $this->files,
             $this->post_params,
             $this->put_params,
@@ -530,10 +543,10 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
             $this->accept_charset,
             $this->cookies,
             $this->context,
-        ]);
+        ];
     }
 
-    public function unserialize($serialized)
+    public function __unserialize(array $data): void
     {
         [
             $this->files,
@@ -549,7 +562,7 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
             $this->accept_charset,
             $this->cookies,
             $this->context,
-        ] = unserialize($serialized);
+        ] = $data;
     }
 
     public function onRouterDetectParameters(lcEvent $event)
@@ -1292,8 +1305,8 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
             $prefix = @parse_url(str_replace($this->env['PATH_INFO'], '', $this->env['REQUEST_URI']), PHP_URL_PATH);
         }
 
-        $len = strlen($prefix);
-        $prefix = substr($prefix, $len - 1, $len) == '/' ? substr($prefix, 0, $len - 1) : $prefix;
+        $len = strlen((string)$prefix);
+        $prefix = substr((string)$prefix, $len - 1, $len) == '/' ? substr($prefix, 0, $len - 1) : $prefix;
 
         // send a filter event to allow others to change the context
         $evn = $this->event_dispatcher->filter(new lcEvent('request.set_url_prefix', $this), $prefix);

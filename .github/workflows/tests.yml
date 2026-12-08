@@ -16,21 +16,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 7.4 is what the hosts run; the code must not use PHP 8-only syntax
-        php: ['7.4']
+        # 7.4 is what the hosts run; the code must run on 7.4 and 8.5: no PHP 8-only syntax
+        php: ['7.4', '8.5']
     steps:
       - uses: actions/checkout@v4
 
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring, pdo_mysql, sodium, intl
+          extensions: mbstring, pdo_mysql, pdo_sqlite, sodium, intl
           coverage: none
           tools: none
 
       - name: Lint (php -l on the framework kernel)
         run: |
-          find source/libs tests -name '*.php' -print0 | xargs -0 -n 50 -P 4 php -l -d display_errors=1 > /tmp/lint.log || { grep -v '^No syntax errors' /tmp/lint.log; exit 1; }
+          find source/libs tests -name '*.php' -print0 | xargs -0 -n 1 -P 4 php -l -d error_reporting=-1 -d display_errors=1 > /tmp/lint.log || true
+          grep -v '^No syntax errors' /tmp/lint.log || true
+          if grep -qE 'Parse error|Fatal error' /tmp/lint.log; then exit 1; fi
 
       - name: Regression checks
         run: php tests/run.php

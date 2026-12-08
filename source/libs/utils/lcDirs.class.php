@@ -337,7 +337,7 @@ class lcDirs
         }
     }
 
-    public static function recursiveFilesCallback($dir, $callback_func, array $callback_params = null, $scan_subdirs = true)
+    public static function recursiveFilesCallback($dir, $callback_func, ?array $callback_params = null, $scan_subdirs = true)
     {
         $dir = self::fixDirDelimiter($dir);
 
@@ -376,7 +376,7 @@ class lcDirs
         return $dirname;
     }
 
-    public static function searchDir($dir, $onlyfiles = true, $skip_system_dirs = false, array $filetypes_ = null)
+    public static function searchDir($dir, $onlyfiles = true, $skip_system_dirs = false, ?array $filetypes_ = null)
     {
         if (!is_dir($dir)) {
             return false;
