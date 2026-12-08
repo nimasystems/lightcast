@@ -1,5 +1,14 @@
 LIGHTCAST CHANGELOG:
 
+2.0.5 /2026-12-08/
+
+PHP 8 runtime fixes, found by running a host app on PHP 8.5 (in debug mode each deprecation throws). PHP 7.4 behaviour is unchanged.
+
+Fixes (PHP 8.1+):
+- Null to internal functions: lcInflector::underscore(null) (e.g. an action filter on a request without a module), lcSys::formatObjectSize(null), a request without a rewrite URL, REQUEST_URI or argv, and an HTML response whose response.send_response listener returns null content. Each gives PHP 7.4's result.
+
+Tests: NullArgumentHostPathsTest; 509 checks on 7.4, 501 on 8.5.
+
 2.0.4 /2026-12-08/
 
 Runs on PHP 7.4-8.5 (CI tests both ends; hosts on either work from the same release). The PHP 8 work of 1.5.36 and 1.5.37, ported to the 2.0 line; PHP 7.4 behaviour is unchanged.
