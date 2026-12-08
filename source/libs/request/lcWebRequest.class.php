@@ -1246,6 +1246,9 @@ class lcWebRequest extends lcRequest implements Serializable, iDebuggable, iKeyV
             $uri = $in_url;
         }
 
+        // no rewrite URL, REQUEST_URI or argv: an empty URI (null to preg_replace() is deprecated since PHP 8.1)
+        $uri = $uri ?? '';
+
         $base = preg_replace('/^\//', '', '' . $in_url);
 
         if ($base) {

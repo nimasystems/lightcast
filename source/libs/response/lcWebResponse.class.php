@@ -527,9 +527,10 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
         if ($this->content_should_be_processed && !$this->request->isAjax()) {
             // set html customizations
             if ($this->content_type == 'text/html') {
-                $content = str_replace("\n", self::TR_MULTILINE_DETECT_REP, $content);
+                // a send_response listener may have emptied the content (null): '' as on PHP 7.4
+                $content = str_replace("\n", self::TR_MULTILINE_DETECT_REP, $content ?? '');
                 $content = $this->processHtmlContent($content);
-                $content = str_replace(self::TR_MULTILINE_DETECT_REP, "\n", $content);
+                $content = str_replace(self::TR_MULTILINE_DETECT_REP, "\n", $content ?? '');
             }
         }
 
