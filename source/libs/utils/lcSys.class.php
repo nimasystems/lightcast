@@ -282,7 +282,7 @@ class lcSys
             $bytes /= 1024;
         }
 
-        return number_format($bytes, $precision) . ' ' . $suffix[$i];
+        return number_format($bytes ?? 0, $precision) . ' ' . $suffix[$i];
     }
 
     public static function getMemoryPeakUsage($emalloc = false, $humanize = false, $precision = 2, $size_in = null)

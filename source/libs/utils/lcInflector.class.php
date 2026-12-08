@@ -92,7 +92,7 @@ class lcInflector
 
     public static function underscore($camelCasedWord)
     {
-        return strtolower(preg_replace('/(?<=\\w)([A-Z])/', '_\\1', $camelCasedWord));
+        return strtolower(preg_replace('/(?<=\\w)([A-Z])/', '_\\1', $camelCasedWord ?? ''));
     }
 
     public static function humanize($camelCasedWord)
