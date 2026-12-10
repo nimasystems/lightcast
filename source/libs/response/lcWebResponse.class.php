@@ -68,7 +68,8 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
      */
     protected $add_ref_canonical = true;
 
-    protected ?string $content = null;
+    /** @var string|resource|null */
+    protected $content;
     protected $output_content;
     /**
      * @var array
@@ -1838,7 +1839,8 @@ class lcWebResponse extends lcResponse implements iKeyValueProvider, iDebuggable
 
     public function setContent($content)
     {
-        $this->content = $content;
+        // a stream is sent as it is
+        $this->content = $content === null || is_resource($content) ? $content : (string)$content;
     }
 
     public function sendHttpError($message = null)

@@ -149,7 +149,7 @@ class PropelObjectCollection extends PropelCollection
         foreach ($this as $key => $obj) {
             $key = null === $keyColumn ? $key : $obj->$keyGetterMethod();
             $key = $usePrefix ? ($this->getModel() . '_' . $key) : $key;
-            $ret[$key] = $obj;
+            $ret[$key ?? ''] = $obj;
         }
 
         return $ret;
@@ -182,7 +182,7 @@ class PropelObjectCollection extends PropelCollection
         }
 
         foreach ($this as $obj) {
-            $ret[$this->getValueForColumns($obj, $keyColumn)] = $obj->$valueGetterMethod();
+            $ret[$this->getValueForColumns($obj, $keyColumn) ?? ''] = $obj->$valueGetterMethod();
         }
 
         return $ret;

@@ -184,7 +184,7 @@ class PropelArrayCollection extends PropelCollection
         foreach ($this as $key => $element) {
             $key = null === $keyColumn ? $key : $element[$keyColumn];
             $key = $usePrefix ? ($this->getModel() . '_' . $key) : $key;
-            $ret[$key] = $element;
+            $ret[$key ?? ''] = $element;
         }
 
         return $ret;
@@ -207,7 +207,8 @@ class PropelArrayCollection extends PropelCollection
     {
         $ret = [];
         foreach ($this as $obj) {
-            $ret[$obj[$keyColumn]] = $obj[$valueColumn];
+            $key = $obj[$keyColumn];
+            $ret[$key ?? ''] = $obj[$valueColumn];
         }
 
         return $ret;
