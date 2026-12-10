@@ -1,11 +1,11 @@
 LIGHTCAST CHANGELOG:
 
-2.0.7 /unreleased/
+2.0.7 /2026-12-10/
 
 Fixes:
 - TASKS: a console task that returns a non-zero number exits with it (1..255, any other number with 1) and prints "Task did not finish successfully". It exited with 0, so cron, Kubernetes Jobs and CI took a failed task for a successful one. true and other non-empty values still exit with 0; false, null and 0 still fail with 1.
 
-Tests: TaskExitStatusTest.
+Tests: TaskExitStatusTest; 539 checks on 7.4, 531 on 8.5.
 
 Upgrade notes:
 - A task that returns a number to report success (1, a count of processed rows) now counts as failed: return true instead.
