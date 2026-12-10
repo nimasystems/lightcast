@@ -270,6 +270,17 @@ $check('sortable: moved down', 2, $found->getRank());
 $found->setTitle('First, edited');
 $found->save();
 $check('count', 2, LcBookQuery::create()->count());
+
+// null keys: an unsaved object, and a left join that finds nothing (the related primary key is null)
+$check('toArray() of an unsaved object', null, (new LcBook())->toArray()['Id']);
+$related = new LcBook();
+$related->setLcAuthor(new LcAuthor());
+$check('toArray() of unsaved related objects', null, $related->toArray(BasePeer::TYPE_PHPNAME, true, [], true)['LcAuthor']['Id']);
+LcBookPeer::clearInstancePool();
+LcAuthorPeer::clearInstancePool();
+$joined = LcBookQuery::create()->leftJoinLcAuthor()->with('LcAuthor')->orderByTitle()->find();
+$check('left join: with a related object', 'Jane Doe', $joined[0]->getLcAuthor()->getName());
+$check('left join: without a related object', null, $joined[1]->getLcAuthor());
 $found->delete();
 $check('soft delete: hidden', 1, LcBookQuery::create()->count());
 

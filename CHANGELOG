@@ -1,5 +1,26 @@
 LIGHTCAST CHANGELOG:
 
+2.0.6 /2026-12-10/
+
+PHP 8 runtime fixes, found by opening every admin page of a host app on PHP 8.5 (in debug mode each deprecation throws). PHP 7.4 results are unchanged, except that a stream is accepted as the response content again.
+
+Fixes (PHP 8.1+, null to internal functions):
+- lcXMLUtils::cdata(null).
+- lcPoFile: untranslated (null) messages in compile()/save(), and headers without a value.
+
+Fixes (PHP 8.5, null as an array offset):
+- PROPEL generator: toArray() of an unsaved object, and getInstanceFromPool() for a left join that finds no related row.
+- PROPEL runtime: toArray(), getArrayCopy() and toKeyValue() of a collection indexed by a column that is null.
+
+Fixes (all PHP versions):
+- lcWebResponse: setContent() and fileStream() accept a stream again (the ?string property type added in the 2.0 line refused it with a TypeError).
+
+Tests: NullValuesPhp85Test, unsaved objects and left joins in PropelGeneratedModelTest; 526 checks on 7.4, 518 on 8.5.
+
+Upgrade notes:
+- Regenerate the Propel om/ classes: the generator fixes are in the generated code.
+- A class that extends lcWebResponse and redeclares $content must declare it without a type.
+
 2.0.5 /2026-12-08/
 
 PHP 8 runtime fixes, found by running a host app on PHP 8.5 (in debug mode each deprecation throws). PHP 7.4 behaviour is unchanged.

@@ -27,6 +27,6 @@ class lcXMLUtils
 {
     public static function cdata($value)
     {
-        return preg_replace('/&(?!\w+;)/', '&amp;', $value);
+        return preg_replace('/&(?!\w+;)/', '&amp;', $value ?? '');
     }
 }
