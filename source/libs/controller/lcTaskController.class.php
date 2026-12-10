@@ -135,7 +135,7 @@ abstract class lcTaskController extends lcController implements iDebuggable
 
         // Exit status of the task process (cron, Kubernetes Jobs and CI rely on it):
         //  - false                    -> 1
-        //  - a non-zero number        -> that number (1..255), any other non-zero number -> 1
+        //  - a non-zero number        -> its integer part if that is 1..255, 0 if that is 0 (0.5), otherwise 1
         //  - true, null, 0 and other values -> 0
         // (execute() already throws on a falsy result, which exits through the error handler with 1;
         // this keeps the same contract for controllers that override execute())

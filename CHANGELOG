@@ -1,5 +1,15 @@
 LIGHTCAST CHANGELOG:
 
+2.0.7 /unreleased/
+
+Fixes:
+- TASKS: a console task that returns a non-zero number exits with it (1..255, any other number with 1) and prints "Task did not finish successfully". It exited with 0, so cron, Kubernetes Jobs and CI took a failed task for a successful one. true and other non-empty values still exit with 0; false, null and 0 still fail with 1.
+
+Tests: TaskExitStatusTest.
+
+Upgrade notes:
+- A task that returns a number to report success (1, a count of processed rows) now counts as failed: return true instead.
+
 2.0.6 /2026-12-10/
 
 PHP 8 runtime fixes, found by opening every admin page of a host app on PHP 8.5 (in debug mode each deprecation throws). PHP 7.4 results are unchanged, except that a stream is accepted as the response content again.
