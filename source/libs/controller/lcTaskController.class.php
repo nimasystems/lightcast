@@ -132,12 +132,23 @@ abstract class lcTaskController extends lcController implements iDebuggable
     protected function outputViewContents(lcController $controller, $content = null, $content_type = null)
     {
         $action_result = $controller->getActionResult();
+
+        // Exit status of the task process (cron, Kubernetes Jobs and CI rely on it):
+        //  - false                    -> 1
+        //  - a non-zero number        -> its integer part if that is 1..255, 0 if that is 0 (0.5), otherwise 1
+        //  - true, null, 0 and other values -> 0
+        // (execute() already throws on a falsy result, which exits through the error handler with 1;
+        // this keeps the same contract for controllers that override execute())
         $execute_status = 0;
 
-        // if unsuccessfull
-        if ((is_numeric($action_result) && $action_result != 0) || !$action_result) {
-            $execute_status = is_numeric($execute_status) ? $execute_status : 1;
-            $this->displayError('Task did not finish successfully', true, true);
+        if ($action_result === false) {
+            $execute_status = 1;
+        } else if (is_numeric($action_result) && (int)$action_result != 0) {
+            $execute_status = (int)$action_result >= 1 && (int)$action_result <= 255 ? (int)$action_result : 1;
+        }
+
+        if ($execute_status !== 0) {
+            $this->displayError('Task did not finish successfully (exit ' . $execute_status . ')');
         }
 
         $response = $this->getResponse();
