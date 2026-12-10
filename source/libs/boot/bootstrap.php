@@ -39,7 +39,7 @@ if (!version_compare(PHP_VERSION, '7.4', '>=')) {
 }
 
 // define the current lightcast version
-define('LIGHTCAST_VER', '2.0.5');
+define('LIGHTCAST_VER', '2.0.6');
 define('LC_VER_MAJOR', 2);
 define('LC_VER_MINOR', 0);
 define('LC_VER_BUILD', 0);

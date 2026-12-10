@@ -199,7 +199,7 @@ class lcPoFile extends lcObj
     public function setHeader($name, $value = null)
     {
         $name = trim($name);
-        $value = trim($value);
+        $value = trim($value ?? '');
 
         if (!isset($value)) {
             if (isset($this->headers[$name])) {
@@ -522,7 +522,8 @@ class lcPoFile extends lcObj
 
         if ($messages && is_array($messages)) {
             uasort($messages, function ($a, $b) {
-                return strlen($a) > strlen($b) ? 1 : -1;
+                // an untranslated message is null
+                return strlen((string)$a) > strlen((string)$b) ? 1 : -1;
             });
 
             foreach ($messages as $msgid => $msgstr) {
@@ -584,7 +585,7 @@ class lcPoFile extends lcObj
 
     private function slashMessageValue($value)
     {
-        $value = str_replace("\'", "'", $value);
+        $value = str_replace("\'", "'", $value ?? '');
         $value = str_replace('"', '\\"', $value);
         $value = str_replace("\n", '', $value);
         $value = str_replace("\r", '', $value);

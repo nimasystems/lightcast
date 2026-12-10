@@ -87,8 +87,8 @@ class PropelLightcastCacheBehavior extends Behavior
         if (Propel::isInstancePoolingEnabled()) {
             \$cache = Propel::getConnection()->getCacheInstancePool();
             \$pool = \$cache->getPool('%s');
-            if (isset(\$pool[\$key])) {
-                return \$pool[\$key];
+            if (isset(\$pool[\$key ?? ''])) {
+                return \$pool[\$key ?? ''];
             }
         }
         return null; // just to be explicit
